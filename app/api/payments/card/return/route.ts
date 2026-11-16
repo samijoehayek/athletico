@@ -6,7 +6,8 @@
 // can't mark anything paid. Then the customer lands on their order page.
 
 import { NextResponse } from "next/server";
-import { reconcileCardAttempt, referenceOfAttempt, siteOrigin } from "@/lib/payments/card";
+import { reconcileCardAttempt, referenceOfAttempt } from "@/lib/payments/card";
+import { siteOrigin } from "@/lib/payments/origin";
 import { isValidOrderToken, orderPageUrl } from "@/lib/payments/token";
 
 export const runtime = "nodejs";
