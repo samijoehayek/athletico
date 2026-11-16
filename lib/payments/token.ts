@@ -24,6 +24,22 @@ export function isValidOrderToken(reference: string, token: unknown): boolean {
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
+/**
+ * Binds one payment attempt (a BOB request id) to its order, for the BOB
+ * callback URL and the order page's status checks. Without it anyone could point
+ * an order at a payment that isn't theirs.
+ */
+export function attemptSignature(reference: string, attempt: string): string {
+  return createHmac("sha256", secret()).update(`attempt:${reference}:${attempt}`).digest("base64url").slice(0, 24);
+}
+
+export function isValidAttemptSignature(reference: string, attempt: string, signature: unknown): boolean {
+  if (typeof signature !== "string" || signature.length !== 24) return false;
+  const expected = Buffer.from(attemptSignature(reference, attempt));
+  const given = Buffer.from(signature);
+  return expected.length === given.length && timingSafeEqual(expected, given);
+}
+
 /** The customer-facing order page, carrying its token. */
 export function orderPageUrl(reference: string): string {
   return `/store/order/${encodeURIComponent(reference)}?t=${orderToken(reference)}`;

@@ -36,6 +36,19 @@ export function isPaymentMethodId(value: unknown): value is PaymentMethodId {
   return value === "bob-wallet" || value === "card";
 }
 
+/**
+ * What the customer is told when BOB refuses a payment request outright. The
+ * keys travel in the order page URL (?why=), never the text itself.
+ */
+export const BOB_REFUSALS = {
+  "no-wallet":
+    "We couldn't find a BOB Finance wallet for that mobile number. Check the number, or use the one your BOB app is registered with.",
+  balance: "Your BOB wallet doesn't have enough balance for this order. Top it up and try again.",
+  other: "BOB Finance couldn't send the payment request just now. Please try again in a minute.",
+} as const;
+
+export type BobRefusalCode = keyof typeof BOB_REFUSALS;
+
 /** Payment state as recorded in the Orders tab of the order sheet. */
 export type PaymentStatus = "PENDING PAYMENT" | "PAID" | "PAYMENT FAILED" | "REFUNDED";
 

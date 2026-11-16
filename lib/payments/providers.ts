@@ -13,6 +13,8 @@
 // the real order sheet. It is on only when PAYMENTS_SIMULATOR=1 AND the
 // deployment is not production; a production deployment can never offer it.
 
+import { bobProvider } from "./bob";
+import { bobIsTest } from "./bob-api";
 import { cardProvider } from "./card";
 import { PAYMENT_METHODS, type PaymentMethodId, type PaymentNextStep } from "./methods";
 import { mpgsIsTest } from "./mpgs";
@@ -26,7 +28,10 @@ export interface PayableOrder {
   payment: { method: PaymentMethodId; mobile?: string; simulated?: boolean };
 }
 
-export type StartResult = { ok: true; next: PaymentNextStep } | { ok: false; error: string };
+export type StartResult =
+  | { ok: true; next: PaymentNextStep }
+  /** `error` is shown to the customer; `code` lets the order page explain it (BOB). */
+  | { ok: false; error: string; code?: string };
 
 interface PaymentProvider {
   /** Credentials present, so the method can be offered. */
@@ -48,8 +53,8 @@ const simulator: PaymentProvider = {
   },
 };
 
-// Real providers are registered here as they're built (BOB Wallet: step 6).
-const PROVIDERS: Partial<Record<PaymentMethodId, PaymentProvider>> = {
+const PROVIDERS: Record<PaymentMethodId, PaymentProvider> = {
+  "bob-wallet": bobProvider,
   card: cardProvider,
 };
 
@@ -70,7 +75,11 @@ export function availableMethods(): PaymentMethodId[] {
  */
 export function isTestPayment(method: PaymentMethodId): boolean {
   const provider = providerFor(method);
-  return provider === simulator || (provider === cardProvider && mpgsIsTest());
+  return (
+    provider === simulator ||
+    (provider === cardProvider && mpgsIsTest()) ||
+    (provider === bobProvider && bobIsTest())
+  );
 }
 
 export async function startPayment(order: PayableOrder): Promise<StartResult> {
