@@ -14,16 +14,17 @@ panel, no commerce platform. One serverless function, one Google Sheet.
 | `/store` | Static | Landing, catalogue grid, category filtering, kit-drop band |
 | `/store/[slug]` | Static, one page per product | Product detail, Kit Customiser |
 | `/store/checkout` | Static shell, client form | Single-screen checkout |
-| `/store/order/[ref]?t=` | Client, polls the API | The order page: pending / paid / failed (with "try again"), read from the order sheet |
+| `/store/order/[ref]?t=` | Client, polls the API | The order page: pending / paid / failed (with "try again"), read from the order sheet. For BOB it also carries the request it waits on (`&a=…&s=…`) |
 | `/store/pay/card` | Dynamic | Brief stop that hands the customer to the bank's payment page |
-| `/store/pay/simulate` | Dynamic, non-production only | Payment simulator standing in for the BOB app until step 6 |
+| `/store/pay/simulate` | Dynamic, non-production only | Payment simulator, for a method whose credentials aren't set |
 | `/store/info` | Static | Collection, payment, sizing |
 | `/terms` | Static | Terms and Conditions of Sale, with PDF download |
 | `/api/orders` | Serverless | Validation, server-side re-pricing, saves the order, starts the payment |
-| `/api/orders/[ref]` | Serverless | Order status for the order page (token required) |
-| `/api/orders/[ref]/retry` | Serverless | Restart a failed payment for the same order |
+| `/api/orders/[ref]` | Serverless | Order status for the order page (token required); for BOB, asks BOB about the request the page waits on |
+| `/api/orders/[ref]/retry` | Serverless | Restart a failed payment for the same order (BOB: optionally to another number) |
 | `/api/payments/card/return` | Serverless | Customer back from the bank's page (paid, declined or cancelled); checks the gateway, then redirects to the order page |
 | `/api/payments/card/webhook` | Serverless | The gateway's notification, for customers who paid and closed the tab |
+| `/api/payments/bob/callback/[ref]/[attempt]/[sig]` | Serverless | BOB's callback when the customer approves or rejects in the app |
 | `/api/payments/simulate` | Serverless, non-production only | The simulator's approve / decline |
 
 ### Key files
@@ -42,8 +43,11 @@ lib/payments/
   providers.ts      which methods are on, and how each payment starts
   mpgs.ts           Mastercard Gateway client, and THE rule for "this card payment is paid"
   card.ts           starts a card attempt; settles the sheet from what the gateway reports
+  bob-api.ts        BOB Finance client, and THE rule for "this BOB payment is paid"
+  bob.ts            sends a BOB request; settles the sheet from what BOB reports
+  origin.ts         the site's public address, for return and callback URLs
   orders.ts         loads an order back from the sheet for the order page
-  token.ts          signed links to order pages
+  token.ts          signed links to order pages, and BOB requests bound to their order
 lib/branches.ts     the 10 branches — collection picker, contact map and FAQ
 app/components/store/   all UI
 app/api/            orders, order status / retry, payment simulator
@@ -154,16 +158,44 @@ Orders on a test merchant are tagged as tests in the sheet and emails, and a
 is set there, for testing on the live site before launch. Checkout then shows a
 "Test mode" notice. The switch does nothing with production credentials.
 
-Until BOB's credentials exist, `PAYMENTS_SIMULATOR=1` stands in for BOB Wallet on
-local and preview deployments (never on production): its page has Approve /
-Decline buttons that drive the real order sheet, and simulated orders are marked
-"(simulated)" and "[TEST]" in the sheet and emails.
+**How a BOB payment is confirmed.** `/api/orders` sends BOB a payment request
+(`createPaymentOrder`) for the customer's BOB number; BOB pushes it to their app.
+The order page then checks every few seconds, and each check asks BOB about the
+request (`paymentOrder/detail`). BOB's callback does the same for a customer who
+closed the page. The callback isn't signed, so it never decides anything on its
+own: the order is PAID only if BOB reports status `0`, for this order (the
+request's comment carries the reference), in full, in USD (`classifyBobOrder`).
+
+Each request has its own 20-digit BOB order id (BOB's format). The order page
+URL and the callback URL carry it with an HMAC binding it to the order, which is
+how either finds the order with no database. Details from BOB's doc that shape
+the code:
+- Mobile numbers are `+961` + 8 digits; an `03` number keeps its 0
+  (`03 390 994` → `+96103390994`). `toBobMobile` normalises what customers type.
+- Status `1` pending, `0` paid, `-1` rejected, `-2` expired. Rejected and expired
+  are only recorded by the order page, which knows the current request: a late
+  callback about an older request can't fail an order whose new one is pending.
+- If BOB refuses the request outright (no wallet on that number, not enough
+  balance), the order page says why and lets the customer try another number.
+- After a minute without approval the page offers "Send it again". If both
+  requests get approved, the second is flagged "SECOND PAYMENT, REFUND IT".
+  Refunds are done by BOB (`reversePaymentOrder`, not wired up) or by the club.
+- BOB only accepts calls from whitelisted IPs. For testing, that's the
+  developer's Mac (run the site locally); for production, a relay server with a
+  fixed IP, since Vercel's IPs change.
+
+A method whose credentials aren't set can be replaced by the simulator:
+`PAYMENTS_SIMULATOR=1` on local and preview deployments (never on production).
+Its page has Approve / Decline buttons that drive the real order sheet, and
+simulated orders are marked "(simulated)" and "[TEST]" in the sheet and emails.
 
 - [x] Card, test: merchant ID and integration password (step 5).
 - [ ] Card, webhook: register the endpoint in the merchant portal and set
       `MPGS_WEBHOOK_SECRET` (see `.env.local.example`).
 - [ ] Card, live: production merchant ID, password and host from Bank of Beirut.
-- [ ] BOB Wallet: API key, merchant path, whitelisted server IP (step 6).
+- [x] BOB Wallet: built and tested against a stand-in for BOB's API (step 6).
+- [ ] BOB Wallet, test: UAT API key and merchant path from BOB, Mac's IP whitelisted.
+- [ ] BOB Wallet, live: production key, relay server's IP whitelisted.
 
 ### 3.3 Order book — blocks receiving orders
 
