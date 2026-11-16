@@ -196,14 +196,16 @@ export async function POST(request: Request) {
   });
   if (!started.ok) {
     // The order exists (PENDING PAYMENT) but the payment couldn't start. Send
-    // the customer to its page, which offers "try again".
+    // the customer to its page, which offers "try again" and, given a code
+    // (BOB: no wallet on that number, not enough balance), explains why.
     console.error("[orders] payment did not start", reference, started.error);
     await callOrderBook({ action: "markFailed", reference, reason: started.error });
+    const why = started.code ? `&why=${encodeURIComponent(started.code)}` : "";
     return NextResponse.json({
       ok: true,
       reference,
       token: orderToken(reference),
-      next: { kind: "await", url: orderPageUrl(reference) },
+      next: { kind: "await", url: orderPageUrl(reference) + why },
     });
   }
 

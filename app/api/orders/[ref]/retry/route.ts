@@ -1,13 +1,16 @@
 // app/api/orders/[ref]/retry/route.ts
 //
-// POST /api/orders/:ref/retry  {t}: restart the payment for an order whose
-// payment failed, was cancelled or expired. Same order, same reference, same
-// rows in the sheet; only a new payment attempt. Refused once an order is paid.
+// POST /api/orders/:ref/retry  {t, mobile?}: restart the payment for an order
+// whose payment failed, was cancelled or expired, or (BOB) whose request never
+// reached the app. Same order, same reference, same rows in the sheet; only a
+// new payment attempt. For BOB the customer may give a different BOB number.
+// Refused once an order is paid.
 
 import { NextResponse } from "next/server";
 import { loadOrder } from "@/lib/payments/orders";
 import { orderPageUrl, startPayment } from "@/lib/payments/providers";
 import { isValidOrderToken } from "@/lib/payments/token";
+import { isValidLebanesePhone } from "@/lib/store/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,13 +19,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ ref
   const { ref } = await params;
   const reference = decodeURIComponent(ref);
 
-  let token: unknown;
+  let body: { t?: unknown; mobile?: unknown } = {};
   try {
-    token = (await request.json())?.t;
+    body = (await request.json()) ?? {};
   } catch {
-    token = undefined;
+    // Treated as a missing token below.
   }
-  if (!isValidOrderToken(reference, token)) {
+  if (!isValidOrderToken(reference, body.t)) {
     return NextResponse.json({ ok: false, error: "not found" }, { status: 404 });
   }
 
@@ -46,7 +49,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ ref
     );
   }
 
-  const started = await startPayment(order);
+  let mobile = order.payment.mobile;
+  const given = typeof body.mobile === "string" ? body.mobile.trim().slice(0, 40) : "";
+  if (order.payment.method === "bob-wallet" && given) {
+    if (!isValidLebanesePhone(given)) {
+      return NextResponse.json(
+        { ok: false, error: "Please enter a valid Lebanese mobile number, e.g. 70 202 030." },
+        { status: 422 },
+      );
+    }
+    mobile = given;
+  }
+
+  const started = await startPayment({ ...order, payment: { ...order.payment, mobile } });
   if (!started.ok) {
     console.error("[orders] retry did not start", reference, started.error);
     return NextResponse.json({ ok: false, error: started.error }, { status: 502 });

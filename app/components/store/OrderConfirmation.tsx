@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PaymentNextStep } from "@/lib/payments/methods";
+import { BOB_REFUSALS, type PaymentNextStep } from "@/lib/payments/methods";
 import type { PublicOrder } from "@/lib/payments/orders";
 import { formatUSD } from "@/lib/store/pricing";
 
@@ -25,18 +25,44 @@ const FAST_MS = 3_000;
 const SLOW_MS = 8_000;
 const FAST_FOR_MS = 2 * 60_000;
 const GIVE_UP_MS = 20 * 60_000;
+/** BOB: offer to send the request again if it hasn't been approved after this. */
+const RESEND_AFTER_MS = 60_000;
 
-export default function OrderConfirmation({ reference, token }: { reference: string; token: string }) {
+/** The BOB request this page is waiting on, as signed by the server. */
+type Attempt = { a: string; s: string } | null;
+
+export default function OrderConfirmation({
+  reference,
+  token,
+  attempt,
+  why: initialWhy,
+}: {
+  reference: string;
+  token: string;
+  attempt: Attempt;
+  /** Why the payment couldn't start (a key of BOB_REFUSALS), if it couldn't. */
+  why: string;
+}) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
+  const [current, setCurrent] = useState<Attempt>(attempt);
+  const [why, setWhy] = useState(initialWhy);
+  const [waitingLong, setWaitingLong] = useState(false);
   // When polling began (set on the first check, reset on retry).
   const startedAt = useRef(0);
 
+  // Restarted for each new BOB request (retry() resets the flag).
+  useEffect(() => {
+    const timer = setTimeout(() => setWaitingLong(true), RESEND_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [current]);
+
   const fetchOrder = useCallback(async (): Promise<Load> => {
     if (!token) return { state: "not-found" };
+    const query = new URLSearchParams({ t: token, ...(current ?? {}) });
     try {
-      const res = await fetch(`/api/orders/${encodeURIComponent(reference)}?t=${encodeURIComponent(token)}`, {
+      const res = await fetch(`/api/orders/${encodeURIComponent(reference)}?${query}`, {
         cache: "no-store",
       });
       if (res.status === 404) return { state: "not-found" };
@@ -45,7 +71,7 @@ export default function OrderConfirmation({ reference, token }: { reference: str
     } catch {
       return { state: "unavailable" };
     }
-  }, [reference, token]);
+  }, [reference, token, current]);
 
   // Poll while the payment is pending (or the sheet was briefly unreachable).
   useEffect(() => {
@@ -72,14 +98,15 @@ export default function OrderConfirmation({ reference, token }: { reference: str
     };
   }, [fetchOrder, retrying]);
 
-  async function retry() {
+  /** `mobile`: BOB only, a different BOB number to send the request to. */
+  async function retry(mobile?: string) {
     setRetrying(true);
     setRetryError(null);
     try {
       const res = await fetch(`/api/orders/${encodeURIComponent(reference)}/retry`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ t: token }),
+        body: JSON.stringify({ t: token, mobile: mobile?.trim() || undefined }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -92,6 +119,15 @@ export default function OrderConfirmation({ reference, token }: { reference: str
         window.location.assign(next.url);
         return;
       }
+      // BOB: a new request was sent; wait on that one, and keep it in the URL
+      // so a reload still follows it.
+      const url = new URL(next.url, window.location.origin);
+      const a = url.searchParams.get("a");
+      const s = url.searchParams.get("s");
+      setCurrent(a && s ? { a, s } : null);
+      setWaitingLong(false);
+      setWhy("");
+      window.history.replaceState(null, "", next.url);
       startedAt.current = Date.now();
       setLoad({ state: "loading" });
       setRetrying(false);
@@ -128,7 +164,14 @@ export default function OrderConfirmation({ reference, token }: { reference: str
         )}
 
         {load.state === "ready" && (
-          <ReadyView order={load.order} onRetry={retry} retrying={retrying} retryError={retryError} />
+          <ReadyView
+            order={load.order}
+            onRetry={retry}
+            retrying={retrying}
+            retryError={retryError}
+            why={why}
+            waitingLong={waitingLong}
+          />
         )}
 
         <div className="mt-10">
@@ -149,13 +192,19 @@ function ReadyView({
   onRetry,
   retrying,
   retryError,
+  why,
+  waitingLong,
 }: {
   order: PublicOrder;
-  onRetry: () => void;
+  onRetry: (mobile?: string) => void;
   retrying: boolean;
   retryError: string | null;
+  why: string;
+  waitingLong: boolean;
 }) {
   const total = formatUSD(order.totalUSD);
+  const bob = order.method === "bob-wallet";
+  const refusal = bob && why in BOB_REFUSALS ? BOB_REFUSALS[why as keyof typeof BOB_REFUSALS] : null;
 
   return (
     <>
@@ -196,6 +245,28 @@ function ReadyView({
             )}
           </Lead>
           <Pending />
+          {bob && waitingLong && (
+            <div className="mb-6 max-w-xl">
+              <p className="font-[family-name:var(--font-outfit)] text-[#0B3E80]/70 text-sm mb-3 leading-relaxed">
+                No notification? Make sure the BOB app is up to date and its notifications are on,
+                then send the request again. Approve only one: an extra payment would have to be
+                refunded.
+              </p>
+              <button
+                type="button"
+                onClick={() => onRetry()}
+                disabled={retrying}
+                className="px-6 py-3 border-2 border-[#0B3E80] text-[#0B3E80] font-bold uppercase text-xs tracking-[0.14em] hover:bg-[#0B3E80] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
+              >
+                {retrying ? "Sending…" : "Send it again"}
+              </button>
+              {retryError && (
+                <p className="text-[#c0392b] text-xs mt-3" role="alert">
+                  {retryError}
+                </p>
+              )}
+            </div>
+          )}
         </>
       )}
 
@@ -203,19 +274,20 @@ function ReadyView({
         <>
           <Heading kicker="Order received" title="Payment didn't go through" />
           <Lead>
-            Your order is saved and nothing was charged. You can try the payment again; if it keeps
-            failing, contact us quoting your reference.
+            {refusal ? (
+              <>{refusal} Your order is saved and nothing was charged.</>
+            ) : (
+              <>
+                Your order is saved and nothing was charged. You can try the payment again; if it keeps
+                failing, contact us quoting your reference.
+              </>
+            )}
           </Lead>
-          <button
-            type="button"
-            onClick={onRetry}
-            disabled={retrying}
-            className={`mb-3 px-8 py-4 font-bold uppercase text-sm tracking-[0.14em] transition-colors ${
-              retrying ? "bg-[#0B3E80]/40 text-white cursor-wait" : "bg-[#0B3E80] text-white hover:bg-[#2B87C8]"
-            }`}
-          >
-            {retrying ? "Starting payment…" : `Try again · ${total}`}
-          </button>
+          {bob ? (
+            <BobRetry total={total} onRetry={onRetry} retrying={retrying} />
+          ) : (
+            <RetryButton label={`Try again · ${total}`} onClick={() => onRetry()} retrying={retrying} />
+          )}
           {retryError && (
             <p className="text-[#c0392b] text-xs mb-6" role="alert">
               {retryError}
@@ -272,6 +344,70 @@ function ReadyView({
         </div>
       </div>
     </>
+  );
+}
+
+function RetryButton({ label, onClick, retrying }: { label: string; onClick: () => void; retrying: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={retrying}
+      className={`mb-3 px-8 py-4 font-bold uppercase text-sm tracking-[0.14em] transition-colors ${
+        retrying ? "bg-[#0B3E80]/40 text-white cursor-wait" : "bg-[#0B3E80] text-white hover:bg-[#2B87C8]"
+      }`}
+    >
+      {retrying ? "Starting payment…" : label}
+    </button>
+  );
+}
+
+/** BOB: send the request again, to the same number or another one. */
+function BobRetry({
+  total,
+  onRetry,
+  retrying,
+}: {
+  total: string;
+  onRetry: (mobile?: string) => void;
+  retrying: boolean;
+}) {
+  const [mobile, setMobile] = useState("");
+  return (
+    <form
+      className="mb-3 max-w-md"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onRetry(mobile);
+      }}
+    >
+      <label htmlFor="bob-retry-mobile" className="block text-[#0B3E80] text-xs uppercase tracking-wider mb-2">
+        BOB Finance mobile number
+      </label>
+      <input
+        id="bob-retry-mobile"
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        value={mobile}
+        onChange={(e) => setMobile(e.target.value)}
+        placeholder="70 202 030"
+        aria-describedby="bob-retry-hint"
+        className="w-full bg-white border border-[#0B3E80]/30 focus:border-[#0B3E80] outline-none px-4 py-3 text-[#0B3E80] placeholder:text-[#0B3E80]/40"
+      />
+      <p id="bob-retry-hint" className="text-[#0B3E80]/45 text-xs mt-1.5 mb-4">
+        Leave empty to send it to the same number again.
+      </p>
+      <button
+        type="submit"
+        disabled={retrying}
+        className={`px-8 py-4 font-bold uppercase text-sm tracking-[0.14em] transition-colors ${
+          retrying ? "bg-[#0B3E80]/40 text-white cursor-wait" : "bg-[#0B3E80] text-white hover:bg-[#2B87C8]"
+        }`}
+      >
+        {retrying ? "Sending…" : `Send to my BOB app · ${total}`}
+      </button>
+    </form>
   );
 }
 
