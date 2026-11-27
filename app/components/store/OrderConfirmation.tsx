@@ -28,25 +28,31 @@ const GIVE_UP_MS = 20 * 60_000;
 /** BOB: offer to send the request again if it hasn't been approved after this. */
 const RESEND_AFTER_MS = 60_000;
 
-/** The BOB request this page is waiting on, as signed by the server. */
-type Attempt = { a: string; s: string } | null;
+/**
+ * A payment attempt this page checks while it waits: a card attempt (`a`), or
+ * a BOB request with its server signature (`a`, `s`).
+ */
+export type Attempt = { a: string; s: string };
+/** BOB requests followed at once; older ones can still be approved. */
+const MAX_ATTEMPTS = 5;
 
 export default function OrderConfirmation({
   reference,
   token,
-  attempt,
+  attempts: initialAttempts,
   why: initialWhy,
 }: {
   reference: string;
   token: string;
-  attempt: Attempt;
+  /** Oldest first. "Send it again" adds one; all are checked, since any can be approved. */
+  attempts: Attempt[];
   /** Why the payment couldn't start (a key of BOB_REFUSALS), if it couldn't. */
   why: string;
 }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
-  const [current, setCurrent] = useState<Attempt>(attempt);
+  const [attempts, setAttempts] = useState<Attempt[]>(initialAttempts);
   const [why, setWhy] = useState(initialWhy);
   const [waitingLong, setWaitingLong] = useState(false);
   // When polling began (set on the first check, reset on retry).
@@ -56,11 +62,11 @@ export default function OrderConfirmation({
   useEffect(() => {
     const timer = setTimeout(() => setWaitingLong(true), RESEND_AFTER_MS);
     return () => clearTimeout(timer);
-  }, [current]);
+  }, [attempts]);
 
   const fetchOrder = useCallback(async (): Promise<Load> => {
     if (!token) return { state: "not-found" };
-    const query = new URLSearchParams({ t: token, ...(current ?? {}) });
+    const query = attemptQuery(token, attempts);
     try {
       const res = await fetch(`/api/orders/${encodeURIComponent(reference)}?${query}`, {
         cache: "no-store",
@@ -71,7 +77,7 @@ export default function OrderConfirmation({
     } catch {
       return { state: "unavailable" };
     }
-  }, [reference, token, current]);
+  }, [reference, token, attempts]);
 
   // Poll while the payment is pending (or the sheet was briefly unreachable).
   useEffect(() => {
@@ -119,15 +125,17 @@ export default function OrderConfirmation({
         window.location.assign(next.url);
         return;
       }
-      // BOB: a new request was sent; wait on that one, and keep it in the URL
-      // so a reload still follows it.
+      // BOB: a new request was sent. Follow it as well as the earlier ones
+      // (the customer may still approve one of those), and keep them all in
+      // the URL so a reload still follows them.
       const url = new URL(next.url, window.location.origin);
       const a = url.searchParams.get("a");
       const s = url.searchParams.get("s");
-      setCurrent(a && s ? { a, s } : null);
+      const all = a && s ? [...attempts, { a, s }].slice(-MAX_ATTEMPTS) : attempts;
+      setAttempts(all);
+      window.history.replaceState(null, "", `${url.pathname}?${attemptQuery(token, all)}`);
       setWaitingLong(false);
       setWhy("");
-      window.history.replaceState(null, "", next.url);
       startedAt.current = Date.now();
       setLoad({ state: "loading" });
       setRetrying(false);
@@ -345,6 +353,16 @@ function ReadyView({
       </div>
     </>
   );
+}
+
+/** t, then each attempt's a (and s, for BOB) in order. */
+function attemptQuery(token: string, attempts: Attempt[]): URLSearchParams {
+  const query = new URLSearchParams({ t: token });
+  for (const { a, s } of attempts) {
+    query.append("a", a);
+    if (s) query.append("s", s);
+  }
+  return query;
 }
 
 function RetryButton({ label, onClick, retrying }: { label: string; onClick: () => void; retrying: boolean }) {

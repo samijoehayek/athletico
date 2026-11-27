@@ -127,12 +127,16 @@ export interface PaymentRequestInput {
 
 export type PaymentRequestResult =
   | { ok: true }
-  | { ok: false; code: RefusalCode; error: string };
+  /**
+   * `refused`: BOB answered no, so no request exists. Otherwise BOB wasn't
+   * reached or didn't answer (timeout), and the request may exist after all.
+   */
+  | { ok: false; refused: boolean; code: RefusalCode; error: string };
 
 /** Asks BOB to push a payment request to the customer's BOB app. */
 export async function createPaymentRequest(input: PaymentRequestInput): Promise<PaymentRequestResult> {
   const c = config();
-  if (!c) return { ok: false, code: "other", error: "BOB is not configured" };
+  if (!c) return { ok: false, refused: true, code: "other", error: "BOB is not configured" };
 
   const result = await call<unknown>(c, "createPaymentOrder", {
     callbackURL: input.callbackURL,
@@ -144,6 +148,7 @@ export async function createPaymentRequest(input: PaymentRequestInput): Promise<
     orderId: input.orderId,
   });
   if (result.ok) return { ok: true };
+  if (!result.refused) return { ok: false, refused: false, code: "other", error: result.error };
 
   // BOB checks the wallet exists and has the balance before pushing the request.
   // The doc only documents "User does not exist"; the rest is read from the text.
@@ -153,7 +158,7 @@ export async function createPaymentRequest(input: PaymentRequestInput): Promise<
     : /balance|insufficient|funds/i.test(text)
       ? "balance"
       : "other";
-  return { ok: false, code, error: result.error };
+  return { ok: false, refused: true, code, error: result.error };
 }
 
 /** BOB's record of a payment request. */
@@ -201,15 +206,17 @@ export function classifyBobOrder(order: BobPaymentOrder, reference: string, expe
   if (order.comments !== undefined && order.comments !== bobComment(reference)) {
     return { state: "mismatch", detail: `request ${order.orderId} is for "${order.comments}", not ${reference}` };
   }
-  const status = Number(order.status);
-  if (status === 0) {
+  // Compared as text: Number("") and Number(null) are 0, which would read a
+  // missing status as "paid".
+  const status = String(order.status ?? "").trim();
+  if (status === "0") {
     const amount = Number(order.amount);
     if (order.currency !== "USD" || Math.abs(amount - expectedTotalUSD) > 0.001) {
       return { state: "mismatch", detail: `paid ${order.amount} ${order.currency}, order total ${expectedTotalUSD} USD` };
     }
     return { state: "paid" };
   }
-  if (status === -1) return { state: "failed", reason: "Rejected in the BOB app" };
-  if (status === -2) return { state: "failed", reason: "BOB payment request expired" };
+  if (status === "-1") return { state: "failed", reason: "Rejected in the BOB app" };
+  if (status === "-2") return { state: "failed", reason: "BOB payment request expired" };
   return { state: "pending" };
 }

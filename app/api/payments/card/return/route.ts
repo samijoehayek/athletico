@@ -23,11 +23,12 @@ async function handle(request: Request) {
   }
 
   const source = searchParams.get("cancelled") === "1" ? "cancel" : "return";
-  // If this can't settle the order yet, the order page keeps polling and the
-  // gateway's webhook still gets its turn.
+  // If this can't settle the order yet, the order page checks the same attempt
+  // with the gateway while it waits (hence `a`), and the webhook gets its turn.
   await reconcileCardAttempt(reference, attempt, source);
 
-  return NextResponse.redirect(new URL(orderPageUrl(reference), siteOrigin()), 303);
+  const page = `${orderPageUrl(reference)}&a=${encodeURIComponent(attempt)}`;
+  return NextResponse.redirect(new URL(page, siteOrigin()), 303);
 }
 
 export const GET = handle;

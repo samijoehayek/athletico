@@ -11,7 +11,7 @@
 
 import { NextResponse } from "next/server";
 import { isBobOrderId } from "@/lib/payments/bob-api";
-import { reconcileBobAttempt } from "@/lib/payments/bob";
+import { reconcileBobAttempts } from "@/lib/payments/bob";
 import { isValidAttemptSignature } from "@/lib/payments/token";
 
 export const runtime = "nodejs";
@@ -44,7 +44,7 @@ export async function POST(
   }
 
   console.info("[bob] callback", reference, attempt, "status", body.status);
-  const result = await reconcileBobAttempt(reference, attempt, "callback");
+  const result = await reconcileBobAttempts(reference, [attempt], "callback");
   // A failure here (BOB or the sheet unreachable) is answered as one, so BOB retries.
   return result.ok ? NextResponse.json(OK) : refuse(503, "Temporarily unavailable");
 }

@@ -24,8 +24,12 @@ type OrderBookRequest =
 
 export type OrderBookResponse = { ok: boolean; error?: string } & Record<string, unknown>;
 
-/** Apps Script can be slow to wake; anything past this is treated as down. */
-const TIMEOUT_MS = 15_000;
+/**
+ * Apps Script can be slow to wake; anything past this is treated as down. It
+ * must exceed the script's own lock wait (10 s in Code.gs) plus its work, or
+ * the site gives up on a write the script then completes anyway.
+ */
+const TIMEOUT_MS = 25_000;
 
 export function orderBookConfigured(): boolean {
   return Boolean(process.env.ORDERS_WEBHOOK_URL && process.env.ORDERS_SHARED_SECRET);
@@ -63,4 +67,23 @@ export async function callOrderBook(request: OrderBookRequest): Promise<OrderBoo
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
+}
+
+/**
+ * For writes that must not be lost, like recording a payment the gateway has
+ * already taken: tries again after a short wait if the sheet is busy or slow.
+ * Safe because every action is idempotent on the Apps Script side.
+ */
+export async function callOrderBookPersistently(
+  request: OrderBookRequest,
+  waitsMs: number[] = [2_000, 6_000],
+): Promise<OrderBookResponse> {
+  let result = await callOrderBook(request);
+  for (const wait of waitsMs) {
+    // "not found" won't fix itself; anything else (busy, timeout, 5xx) might.
+    if (result.ok || result.error === "not found") return result;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    result = await callOrderBook(request);
+  }
+  return result;
 }

@@ -40,14 +40,15 @@ export async function POST(request: Request) {
   // Not one of the shop's orders (a portal test, say): acknowledge and ignore.
   if (!reference) return NextResponse.json({ ok: true });
 
-  const work = reconcileCardAttempt(reference, attempt as string, "webhook");
+  const work = reconcileCardAttempt(reference, attempt as string, "webhook").then((r) => r.ok);
   const settled = await Promise.race([
     work,
     new Promise<"late">((resolve) => setTimeout(() => resolve("late"), ANSWER_WITHIN_MS)),
   ]);
   if (settled === "late") {
-    // Answer in time and finish in the background. A failure past this point is
-    // logged by reconcileCardAttempt rather than retried by the gateway.
+    // Answer in time and finish in the background. Past this point the gateway
+    // won't retry, so reconcileCardAttempt retries the sheet itself, and the
+    // order page checks the same attempt while the customer is on it.
     after(() => work);
     return NextResponse.json({ ok: true });
   }
