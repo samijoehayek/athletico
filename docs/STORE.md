@@ -190,11 +190,12 @@ Its page has Approve / Decline buttons that drive the real order sheet, and
 simulated orders are marked "(simulated)" and "[TEST]" in the sheet and emails.
 
 - [x] Card, test: merchant ID and integration password (step 5).
-- [ ] Card, webhook: register the endpoint in the merchant portal and set
-      `MPGS_WEBHOOK_SECRET` (see `.env.local.example`).
+- [x] Card, webhook: registered in the test portal and `MPGS_WEBHOOK_SECRET`
+      set on Vercel (9 Nov). The production portal needs the same (see plan 9.2).
 - [ ] Card, live: production merchant ID, password and host from Bank of Beirut.
 - [x] BOB Wallet: built and tested against a stand-in for BOB's API (step 6).
-- [ ] BOB Wallet, test: UAT API key and merchant path from BOB, Mac's IP whitelisted.
+- [ ] BOB Wallet, test: UAT API key and merchant path from BOB, and an answer on
+      the IP whitelist (asked 16 Nov; the Mac's home IP isn't fixed).
 - [ ] BOB Wallet, live: production key, relay server's IP whitelisted.
 
 ### 3.3 Order book — blocks receiving orders
@@ -295,18 +296,36 @@ Also enforced server-side:
 - sold-out variants are rejected
 - quantities are clamped to 10 per line
 - honeypot field returns a fake success so bots don't retry
-- rate limit of 5 orders per minute per IP
+- rate limits (`lib/store/rate-limit.ts`): 5 orders a minute per IP; retries
+  10 per IP and 5 per order in 10 minutes; order-page checks 120 a minute per
+  IP and 60 per order; 4 BOB requests per phone number in 10 minutes (each one
+  rings someone's phone). Limits on an order are only counted after its token
+  is checked, so nobody can lock someone else's order out
 - the Apps Script URL and shared secret never reach the client bundle
+- a test setup can't settle a real order and the live one can't settle a test
+  order (the order's test tag is fixed when it's placed); the simulator refuses
+  orders that aren't tagged as tests, since local and preview share the sheet
+- a reference that's already in the sheet gets a fresh one instead of being
+  merged into someone else's order
+- headers on every page: `nosniff`, `Referrer-Policy:
+  strict-origin-when-cross-origin` (order links carry their token),
+  `X-Frame-Options: SAMEORIGIN`, a minimal `Permissions-Policy`
 
-**Known limitation:** the rate limit is in-memory and therefore per serverless
-instance — it stops naive bursts, not a determined attacker. At three to four
-orders a day that is the right trade. A shared store would be the upgrade if
-abuse ever becomes real.
+**A payment is never left unrecorded quietly.** "Mark paid" is retried
+(`callOrderBookPersistently`); the order page asks the gateway or BOB about the
+open attempt on every check, not only their notifications; and if all of that
+fails, the server log has `UNRECORDED PAYMENT` with everything needed to fix it
+by hand. The order sheet script doesn't lock for reads (version 6), so the
+order page's checks never make a payment wait.
 
-**If Google is unreachable**, the order still returns a valid reference, the
-full payload is written to the server log prefixed `UNRECORDED ORDER` for
-replay. There is no WhatsApp fallback any more, so the order book (and its
-emails) must be deployed and monitored.
+**Known limitation:** the rate limits are in-memory and therefore per
+serverless instance: they stop bursts, not a determined attacker. A shared
+store would be the upgrade if abuse ever becomes real.
+
+**If Google is unreachable**, the order is refused before any payment starts
+("We couldn't save your order… nothing has been charged"), and the full
+payload is written to the server log prefixed `UNRECORDED ORDER`. The order
+book must be deployed and monitored.
 
 ---
 
