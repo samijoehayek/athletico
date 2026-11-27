@@ -191,19 +191,31 @@ function doPost(e) {
   var expected = secret_();
   if (!expected || body.secret !== expected) return json_({ ok: false, error: "unauthorised" });
 
+  // Reads don't take the lock, so the order page checking every few seconds
+  // never makes a payment wait to be recorded.
+  var action = body.action || "createOrder";
+  try {
+    if (action === "getOrder") return json_(getOrder_(body.reference));
+    if (action === "diagnose") return json_(diagnose_());
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, error: String(err) });
+  }
+
+  // Shorter than the website's own timeout (25 s in lib/store/order-book.ts),
+  // so the site never gives up on a write this script then completes.
   var lock = LockService.getScriptLock();
   try {
-    lock.waitLock(25000);
+    lock.waitLock(10000);
   } catch (err) {
     return json_({ ok: false, error: "busy" });
   }
   try {
-    switch (body.action || "createOrder") {
+    switch (action) {
       case "createOrder": return json_(createOrder_(body.order));
       case "markPaid": return json_(markPaid_(body.reference, body.payment || {}));
       case "markFailed": return json_(markFailed_(body.reference, body.reason));
-      case "getOrder": return json_(getOrder_(body.reference));
-      case "diagnose": return json_(diagnose_());
+      case "purgeTestOrders": return json_(purgeTestOrders_(body.dryRun !== false));
       default: return json_({ ok: false, error: "unknown action" });
     }
   } catch (err) {
@@ -215,7 +227,7 @@ function doPost(e) {
 }
 
 function doGet() {
-  return json_({ ok: true, service: "athletico-order-book", version: 5 });
+  return json_({ ok: true, service: "athletico-order-book", version: 6 });
 }
 
 // ─── Actions ───────────────────────────────────────────────────────────────
@@ -360,6 +372,70 @@ function getOrder_(reference) {
   };
 }
 
+/**
+ * Removes test orders: those the website tagged as tests (simulator, test card
+ * merchant, BOB test system: ORDER JSON payment.simulated) and the editor's
+ * TEST-… orders, from both tabs. A real order can't match, whatever its
+ * reference. With dryRun (the default) it only lists what it would remove.
+ * Deleted rows can be brought back from File → Version history.
+ */
+function purgeTestOrders_(dryRun) {
+  var orders = sheet_(CONFIG.ORDERS_SHEET);
+  var last = orders.getLastRow();
+  var found = [];
+  if (last >= 2) {
+    var values = orders.getRange(2, 1, last - 1, ORDER_HEADERS.length).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var ref = String(values[i][col_(ORDER_HEADERS, "ORDER") - 1]);
+      var order = {};
+      try {
+        order = JSON.parse(values[i][col_(ORDER_HEADERS, "ORDER JSON") - 1]);
+      } catch (err) {
+        continue; // Unreadable: leave it for a person.
+      }
+      var isTest = (order.payment && order.payment.simulated === true) || /^TEST-/.test(ref);
+      if (!isTest) continue;
+      // Belt and braces: a test order that somehow got paid by real means
+      // (its METHOD doesn't say test or simulated) is left for a person.
+      var paidFor = values[i][col_(ORDER_HEADERS, "PAYMENT") - 1] === "PAID";
+      var method = String(values[i][col_(ORDER_HEADERS, "METHOD") - 1]);
+      if (paidFor && !/test|simulated/i.test(method)) continue;
+      found.push({
+        row: i + 2,
+        reference: ref,
+        payment: values[i][col_(ORDER_HEADERS, "PAYMENT") - 1],
+        method: values[i][col_(ORDER_HEADERS, "METHOD") - 1],
+        total: values[i][col_(ORDER_HEADERS, "TOTAL") - 1],
+        customer: values[i][col_(ORDER_HEADERS, "CUSTOMER") - 1],
+      });
+    }
+  }
+  var refs = {};
+  found.forEach(function (f) { refs[f.reference] = true; });
+
+  var items = sheet_(CONFIG.ITEMS_SHEET);
+  var itemRows = [];
+  if (items.getLastRow() >= 2) {
+    var orderCol = items.getRange(2, col_(ITEM_HEADERS, "ORDER"), items.getLastRow() - 1, 1).getValues();
+    for (var j = 0; j < orderCol.length; j++) {
+      if (refs[String(orderCol[j][0])]) itemRows.push(j + 2);
+    }
+  }
+
+  if (!dryRun) {
+    // Bottom-up, so earlier deletions don't shift the rows still to delete.
+    found.map(function (f) { return f.row; }).sort(function (a, b) { return b - a; })
+      .forEach(function (r) { orders.deleteRow(r); });
+    itemRows.sort(function (a, b) { return b - a; }).forEach(function (r) { items.deleteRow(r); });
+  }
+  return {
+    ok: true,
+    dryRun: dryRun,
+    orders: found.map(function (f) { delete f.row; return f; }),
+    itemRows: itemRows.length,
+  };
+}
+
 function itemRowsFor_(reference) {
   var items = sheet_(CONFIG.ITEMS_SHEET);
   var last = items.getLastRow();
@@ -386,7 +462,7 @@ function diagnose_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   return {
     ok: true,
-    version: 5,
+    version: 6,
     spreadsheet: { name: ss.getName(), url: ss.getUrl(), timezone: ss.getSpreadsheetTimeZone(), locale: ss.getSpreadsheetLocale() },
     tabs: ss.getSheets().map(function (sh) {
       return {
