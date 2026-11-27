@@ -74,7 +74,9 @@ export default function ProductCard({ product, priority = false }: { product: Pr
         {!soldOut && <QuickAddStrip product={product} colourwayId={colourwayId} onAdd={add} />}
       </Link>
 
-      <div className="pt-4 flex items-start justify-between gap-4">
+      {/* Price under the name on phones: in a two-column grid a long word
+          ("WATERPROOF") doesn't fit beside it. */}
+      <div className="pt-4 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <h3 className="text-[#0B3E80] text-sm md:text-base font-bold uppercase leading-tight">
             <Link href={`/store/${product.slug}`} className="hover:text-[#2B87C8] transition-colors">
