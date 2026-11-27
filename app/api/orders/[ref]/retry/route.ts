@@ -8,12 +8,18 @@
 
 import { NextResponse } from "next/server";
 import { loadOrder } from "@/lib/payments/orders";
-import { orderPageUrl, startPayment } from "@/lib/payments/providers";
+import { isTestPayment, orderPageUrl, startPayment } from "@/lib/payments/providers";
 import { isValidOrderToken } from "@/lib/payments/token";
+import { clientIp, createLimiter } from "@/lib/store/rate-limit";
 import { isValidLebanesePhone } from "@/lib/store/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+// Each retry can push a BOB request to a phone or open a gateway session, so
+// it's limited per connection and per order (lib/store/rate-limit.ts).
+const perIp = createLimiter({ windowMs: 10 * 60_000, max: 10 });
+const perOrder = createLimiter({ windowMs: 10 * 60_000, max: 5 });
 
 export async function POST(request: Request, { params }: { params: Promise<{ ref: string }> }) {
   const { ref } = await params;
@@ -27,6 +33,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ ref
   }
   if (!isValidOrderToken(reference, body.t)) {
     return NextResponse.json({ ok: false, error: "not found" }, { status: 404 });
+  }
+  // After the token check, so nobody can block someone else's retries.
+  if (perIp(clientIp(request)) || perOrder(reference)) {
+    return NextResponse.json(
+      { ok: false, error: "Too many attempts. Please wait a few minutes and try again." },
+      { status: 429 },
+    );
   }
 
   const result = await loadOrder(reference);
@@ -45,6 +58,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ ref
   if (status !== "PENDING PAYMENT" && status !== "PAYMENT FAILED") {
     return NextResponse.json(
       { ok: false, error: "This order can't be paid any more. Please contact us quoting your reference." },
+      { status: 409 },
+    );
+  }
+
+  // An order placed in test mode can't be paid for real, nor the reverse: its
+  // page, the sheet and the clean-up of test orders all go by its test tag.
+  if (Boolean(order.payment.simulated) !== isTestPayment(order.payment.method)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "This order can't be paid any more because the shop's payment setup has changed. Please place a new order.",
+      },
       { status: 409 },
     );
   }

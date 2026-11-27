@@ -34,6 +34,12 @@ export async function POST(request: Request) {
   const result = await loadOrder(reference);
   if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: 503 });
   const { order } = result.loaded;
+  // Local and preview deployments share the order sheet: the simulator may only
+  // settle orders placed as tests, never a real one.
+  if (!order.payment.simulated) {
+    console.error("[simulate] refused: not a test order", reference);
+    return NextResponse.json({ ok: false, error: "not a test order" }, { status: 409 });
+  }
 
   const outcome =
     body.outcome === "approve"

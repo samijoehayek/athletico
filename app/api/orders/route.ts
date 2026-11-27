@@ -24,6 +24,7 @@ import { availableMethods, isTestPayment, orderPageUrl, startPayment } from "@/l
 import { orderToken } from "@/lib/payments/token";
 import { callOrderBook } from "@/lib/store/order-book";
 import { COLLECTION_ETA, priceCart } from "@/lib/store/pricing";
+import { clientIp, createLimiter } from "@/lib/store/rate-limit";
 import { TERMS_NOT_ACCEPTED, hasErrors, validateOrder } from "@/lib/store/validate";
 import type { CustomerDetails, OrderPayload } from "@/lib/store/types";
 
@@ -31,25 +32,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_ITEMS = 40;
-const RATE_LIMIT = { windowMs: 60_000, max: 5 };
 
-// Per-instance only — serverless spreads requests across instances, so this
-// stops naive bursts rather than a determined attacker. Good enough at this
-// volume; a shared store would be the upgrade if abuse ever becomes real.
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT.windowMs);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 500) {
-    for (const [key, times] of hits) {
-      if (times.every((t) => now - t > RATE_LIMIT.windowMs)) hits.delete(key);
-    }
-  }
-  return recent.length > RATE_LIMIT.max;
-}
+// Per instance (lib/store/rate-limit.ts): five orders a minute per connection.
+const rateLimited = createLimiter({ windowMs: 60_000, max: 5 });
 
 /** ATH-260911-K4P2 — short enough to read over the phone, unique in practice. */
 function orderReference(): string {
@@ -68,10 +53,7 @@ function clean(value: unknown, max = 240): string {
 }
 
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
+  const ip = clientIp(request);
 
   if (rateLimited(ip)) {
     return NextResponse.json(
@@ -141,12 +123,11 @@ export async function POST(request: Request) {
   const branch = getBranch(customer.branch)!;
   // Collection is free: the total is the subtotal.
   const totalUSD = priced.subtotalUSD;
-  const reference = orderReference();
   // Validation has already rejected a missing or unavailable method.
   const paymentMethod = method!;
 
   const order = {
-    reference,
+    reference: orderReference(),
     placedAt: new Date().toISOString(),
     customer,
     branchName: branch.name,
@@ -174,7 +155,18 @@ export async function POST(request: Request) {
   // reached, stop here: taking a payment for an order the club can't see is
   // worse than asking the customer to try again. The payload is logged in full
   // either way, so nothing is lost.
-  const recorded = await callOrderBook({ action: "createOrder", order });
+  let recorded = await callOrderBook({ action: "createOrder", order });
+  // The sheet treats a known reference as a repeat of the same order. A new
+  // order that drew an existing reference (rare: about a million are possible
+  // per day) gets a fresh one, or it would be lost and its link would show
+  // someone else's order.
+  for (let i = 0; recorded.ok && recorded.duplicate && i < 3; i++) {
+    console.warn("[orders] reference already used, drawing another", order.reference);
+    order.reference = orderReference();
+    recorded = await callOrderBook({ action: "createOrder", order });
+  }
+  const reference = order.reference;
+  if (recorded.ok && recorded.duplicate) recorded = { ok: false, error: "no free reference" };
   if (!recorded.ok) {
     console.error("[orders] order book did not record", reference, recorded.error);
     console.error("[orders] UNRECORDED ORDER", JSON.stringify(order));
