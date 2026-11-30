@@ -9,7 +9,7 @@
 // size chart (lib/store/sizes.ts).
 
 import { ADULT_SIZES, KIDS_SIZES } from "./sizes";
-import type { Category, Colourway, Product } from "./types";
+import type { Category, Product } from "./types";
 
 export const CATEGORIES: { id: Category | "all"; label: string }[] = [
   { id: "all", label: "All" },
@@ -20,6 +20,7 @@ export const CATEGORIES: { id: Category | "all"; label: string }[] = [
   { id: "training", label: "Training" },
   { id: "gadgets", label: "Gadgets" },
   { id: "casuals", label: "Casuals" },
+  { id: "kits", label: "Kits" },
 ];
 
 /** Kids' sizes by height in cm (110–160), then adults' S–3XL: the chart's ASIA column. */
@@ -50,12 +51,8 @@ const NAVY_BLUE = "#1B2552";
 const WHITE = "#FFFFFF";
 const BLACK = "#111111";
 
-/** An option shown with another option's photo until the club sends its own. */
-function borrowed(id: string, name: string, hex: string, images: string[], photoOf: string): Colourway {
-  return { id, name, hex, images, photoOf };
-}
-
-export const PRODUCTS: Product[] = [
+/** Everything sold on its own. Packages built from these are added below. */
+const RANGE: Product[] = [
   // ── Thermals ────────────────────────────────────────────────────────────
   {
     slug: "training-thermal-pant",
@@ -66,7 +63,6 @@ export const PRODUCTS: Product[] = [
     colourways: [
       { id: "blue", name: "Blue", hex: BLUE, images: [img("thermal-pant-blue")] },
       { id: "white", name: "White", hex: WHITE, images: [img("thermal-pant-white")] },
-      borrowed("black", "Black", BLACK, [img("thermal-pant-white")], "White"),
     ],
     variants: sizes("ATH-THP", CLOTHING),
   },
@@ -77,7 +73,6 @@ export const PRODUCTS: Product[] = [
     priceUSD: 30,
     images: [img("thermal-top-blue")],
     colourways: [
-      borrowed("black", "Black", BLACK, [img("thermal-top-white")], "White"),
       { id: "blue", name: "Blue", hex: BLUE, images: [img("thermal-top-blue")] },
       { id: "white", name: "White", hex: WHITE, images: [img("thermal-top-white")] },
     ],
@@ -209,6 +204,14 @@ export const PRODUCTS: Product[] = [
     images: [img("sweat-pant")],
     variants: sizes("ATH-SWP", CLOTHING),
   },
+  {
+    slug: "half-zip",
+    name: "Half Zip",
+    categories: ["winter"],
+    priceUSD: 70,
+    images: [img("half-zip")],
+    variants: sizes("ATH-HZP", CLOTHING),
+  },
 
   // ── Training ────────────────────────────────────────────────────────────
   {
@@ -269,6 +272,14 @@ export const PRODUCTS: Product[] = [
     images: [img("face-towel")],
     variants: sizes("ATH-TWL", ONE_SIZE),
   },
+  {
+    slug: "microfiber-towel",
+    name: "Microfiber Towel",
+    categories: ["gadgets"],
+    priceUSD: 20,
+    images: [img("microfiber-towel")],
+    variants: sizes("ATH-MFT", ONE_SIZE),
+  },
 
   // ── Casuals ─────────────────────────────────────────────────────────────
   {
@@ -287,7 +298,100 @@ export const PRODUCTS: Product[] = [
     images: [img("cotton-short")],
     variants: sizes("ATH-CSH", CLOTHING),
   },
+
+  // ── Kits ────────────────────────────────────────────────────────────────
+  // The price list's four kits, as two products with two colours each.
+  {
+    slug: "kit",
+    name: "Kit",
+    categories: ["kits"],
+    priceUSD: 70,
+    images: [img("kit-blue"), img("kit-blue-short")],
+    colourways: [
+      { id: "blue", name: "Blue", hex: BLUE, images: [img("kit-blue"), img("kit-blue-short")] },
+      { id: "white", name: "White", hex: WHITE, images: [img("kit-white"), img("kit-white-short")] },
+    ],
+    variants: sizes("ATH-KIT", CLOTHING),
+    details: ["Includes shirt, short and socks"],
+  },
+  {
+    slug: "goalkeeper-kit",
+    name: "Goalkeeper Kit",
+    categories: ["kits"],
+    priceUSD: 70,
+    images: [img("goalkeeper-kit-orange"), img("goalkeeper-kit-orange-short")],
+    colourways: [
+      {
+        id: "orange",
+        name: "Orange",
+        hex: "#F26A1B",
+        images: [img("goalkeeper-kit-orange"), img("goalkeeper-kit-orange-short")],
+      },
+      {
+        id: "black",
+        name: "Black",
+        hex: BLACK,
+        images: [img("goalkeeper-kit-black"), img("goalkeeper-kit-black-short")],
+      },
+    ],
+    variants: sizes("ATH-GKK", CLOTHING),
+    details: ["Includes shirt, short and socks"],
+  },
 ];
+
+// ── Packages ──────────────────────────────────────────────────────────────
+// Several items sold as one line, so the order sheet reads e.g. "HOODIE + CAP"
+// with the size and colour. The first item sets the colours, sizes and stock
+// (the customer picks those); the others are one size. Nothing can be ordered
+// once one of the others sells out.
+
+function pack(opts: {
+  slug: string;
+  name: string;
+  parts: string[];
+  priceUSD: number;
+  sku: string;
+  label: string;
+  /** The package's own picture, per colour of the first item when it has colours. */
+  image: (colourId?: string) => string;
+}): Product {
+  const [main, ...rest] = opts.parts.map((s) => RANGE.find((p) => p.slug === s)!);
+  const restOut = rest.some((p) => p.variants.every((v) => v.stock === "out"));
+  const restImages = rest.flatMap((p) => p.images.slice(0, 1));
+  return {
+    slug: opts.slug,
+    name: opts.name,
+    categories: main.categories,
+    priceUSD: opts.priceUSD,
+    // The package's picture first, then each item on its own.
+    images: [opts.image(main.colourways?.[0]?.id), ...main.images.slice(0, 1), ...restImages],
+    colourways: main.colourways?.map((c) => ({
+      ...c,
+      images: [opts.image(c.id), ...c.images, ...restImages],
+    })),
+    variants: main.variants.map((v) => ({
+      size: v.size,
+      sku: `${opts.sku}-${v.size.replace(/\s+/g, "")}`,
+      stock: restOut ? "out" : v.stock,
+    })),
+    bundle: { includes: opts.parts, label: opts.label },
+  };
+}
+
+// Price list: "WINTER PACKAGE (windbreaker, backpack, micro fiber towel)". The
+// windbreaker is the waterproof training jacket.
+const WINTER_PACKAGE = pack({
+  slug: "winter-package",
+  name: "Winter Package",
+  parts: ["waterproof-training-jacket", "back-bag", "microfiber-towel"],
+  priceUSD: 90,
+  sku: "ATH-WPK",
+  label: "Package",
+  image: () => img("winter-package"),
+});
+
+/** The store grid: the range, with the Winter Package at the end of its section. */
+export const PRODUCTS: Product[] = RANGE.flatMap((p) => (p.slug === "half-zip" ? [p, WINTER_PACKAGE] : [p]));
 
 // ── Christmas offers ──────────────────────────────────────────────────────
 // Shown in their own band at the top of the store, not in the grid. Each is
@@ -297,43 +401,28 @@ export const PRODUCTS: Product[] = [
 /** Set to false after the season to take the offers off the site. */
 export const CHRISTMAS_OFFERS_ON = true;
 
-function christmasOffer(
-  slug: string,
-  name: string,
-  extraSlug: string,
-  priceUSD: number,
-  skuCode: string,
-): Product {
-  const hoodie = PRODUCTS.find((p) => p.slug === "hoodie")!;
-  const extra = PRODUCTS.find((p) => p.slug === extraSlug)!;
-  const extraOut = extra.variants.every((v) => v.stock === "out");
-  const offerImage = (colour: string) => img(`offer-${slug}-${colour}`);
-  return {
+/** Each offer costs this much less than its two items bought separately. */
+const CHRISTMAS_DISCOUNT_USD = 5;
+
+function christmasOffer(slug: string, name: string, extraSlug: string, skuCode: string): Product {
+  const parts = ["hoodie", extraSlug];
+  const separately = parts.reduce((sum, s) => sum + RANGE.find((p) => p.slug === s)!.priceUSD, 0);
+  return pack({
     slug,
     name,
-    categories: hoodie.categories,
-    priceUSD,
-    images: [offerImage("white"), ...hoodie.images],
-    // The offer's own picture of both items first, then each item on its own.
-    colourways: hoodie.colourways!.map((c) => ({
-      ...c,
-      images: [offerImage(c.id), ...c.images, ...extra.images],
-    })),
-    // The hoodie's sizes and stock; nothing can be ordered if the extra runs out.
-    variants: hoodie.variants.map((v) => ({
-      size: v.size,
-      sku: `ATH-XMS-${skuCode}-${v.size}`,
-      stock: extraOut ? "out" : v.stock,
-    })),
-    bundle: { includes: [hoodie.slug, extra.slug], label: "Christmas offer" },
-  };
+    parts,
+    priceUSD: separately - CHRISTMAS_DISCOUNT_USD,
+    sku: `ATH-XMS-${skuCode}`,
+    label: "Christmas offer",
+    image: (colour) => img(`offer-${slug}-${colour}`),
+  });
 }
 
 export const OFFERS: Product[] = CHRISTMAS_OFFERS_ON
   ? [
-      christmasOffer("christmas-hoodie-cap", "Hoodie + Cap", "field-cap", 60, "CAP"),
-      christmasOffer("christmas-hoodie-bottle", "Hoodie + Water Bottle", "water-bottle", 60, "BTL"),
-      christmasOffer("christmas-hoodie-scarf", "Hoodie + Scarf", "fan-scarf", 55, "SCF"),
+      christmasOffer("christmas-hoodie-cap", "Hoodie + Cap", "field-cap", "CAP"),
+      christmasOffer("christmas-hoodie-bottle", "Hoodie + Water Bottle", "water-bottle", "BTL"),
+      christmasOffer("christmas-hoodie-scarf", "Hoodie + Scarf", "fan-scarf", "SCF"),
     ]
   : [];
 

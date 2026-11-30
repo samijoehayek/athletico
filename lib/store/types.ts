@@ -12,7 +12,8 @@ export type Category =
   | "winter"
   | "training"
   | "gadgets"
-  | "casuals";
+  | "casuals"
+  | "kits";
 
 /** Stock is maintained by hand in the catalogue — see docs/STORE.md. */
 export type StockState = "in" | "low" | "out";

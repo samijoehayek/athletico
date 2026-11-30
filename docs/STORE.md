@@ -99,9 +99,15 @@ Still open with the club:
       adult S–3XL, the chart's ASIA column; socks and sock sleeves are
       KIDS/ADULT; the cheer parent T-shirt is adult only; bags, bottle, towel,
       scarf, fanion and cap are ONE SIZE.
-- [ ] **Black thermals**: the club's 27 Nov price list no longer lists the
-      black thermal pant and top. They're still on the site, showing the white
-      photo ("Photo shows the white version"), until the club confirms.
+- [x] **27 Nov price list**: prices unchanged. Black thermals dropped (as on the
+      list). Added: Half Zip $70, Microfiber Towel $20, Kit (blue/white) $70 and
+      Goalkeeper Kit (orange/black) $70 ("includes shirt, short and socks"), and
+      the Winter Package $90 (waterproof jacket + back bag + microfiber towel,
+      sold as one line like the Christmas offers).
+- [ ] **Kits**: the photos show "NAME 10" on the back. Name and number printing
+      isn't offered yet: it needs the club's fee and character limit, and a flat
+      photo of each shirt's back for the preview (`personalisation` in the
+      catalogue, rendered by the Kit Customiser).
 - [x] **Photos (27 Nov set)**: sharper photos for bags, fanion, scarf, cotton
       shirt and short, techshirt, sleeveless, sweat pant and white thermals;
       first photos for the blue thermals and white sock sleeves. Framed with
@@ -283,7 +289,11 @@ A product can appear under more than one section of the price list
 (`categories: ["cheer", "gadgets"]` for the cap), and `featured: true` puts it in
 the navy band inside the grid, headed by its first section's name.
 
-### Christmas offers
+### Packages and Christmas offers
+
+`pack()` in `lib/store/catalog.ts` sells several items as one line: the first
+item's colours, sizes and stock, the others one size. The Winter Package is one,
+in the grid; the Christmas offers are the others.
 
 `OFFERS` in `lib/store/catalog.ts`: the hoodie plus one item, sold as one line
 (the sheet reads `HOODIE + CAP`, size, colour; SKUs `ATH-XMS-…`). They show in
@@ -292,9 +302,11 @@ in the grid. The colours, sizes and stock are the hoodie's; an offer sells out
 if its extra item does. "Save $X" and the struck-through price show only when
 the offer costs less than its items bought separately.
 
-- Price: the fourth argument of each `christmasOffer(...)` line.
-- Pictures: `node scripts/build-offer-images.mjs` rebuilds them from the
-  product photos; run it after replacing the hoodie, cap, bottle or scarf photo.
+- Price: always `CHRISTMAS_DISCOUNT_USD` ($5) less than the hoodie and the
+  extra item bought separately (Hoodie + Cap $50, + Water Bottle $50, + Scarf $45).
+- Pictures: `node scripts/build-offer-images.mjs` rebuilds them (and the
+  Winter Package's) from the product photos; run it after replacing any photo
+  they use.
 - End of season: `CHRISTMAS_OFFERS_ON = false` removes the band and the offer
   pages, and the server stops accepting them.
 

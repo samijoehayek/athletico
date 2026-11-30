@@ -126,7 +126,11 @@ export default function ProductDetail({ product }: { product: Product }) {
                     <li key={p.slug}>
                       <span className="font-bold">{p.name}</span>
                       <span className="text-[#0B3E80]/60">
-                        {i === 0 ? " · choose the colour and size below" : " · one size"}
+                        {i > 0
+                          ? " · one size"
+                          : p.colourways && p.colourways.length > 1
+                            ? " · choose the colour and size below"
+                            : " · choose the size below"}
                       </span>
                     </li>
                   ))}
