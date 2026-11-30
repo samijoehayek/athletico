@@ -254,8 +254,15 @@ Every order is collected, free, from one of the 10 branches in
 ## 4. Terms and Conditions of Sale
 
 The club's T&C live in `lib/legal/`: `terms.ts` holds the version in force
-(`TERMS_VERSION`) and `terms-of-sale-2026-11.ts` the text, converted verbatim
-from the club's Google Doc. They feed three things that must never disagree:
+(`TERMS_VERSION`). Version 2 (30 Nov 2026, `terms-of-sale-2026-11-30.ts`) is
+version 1 (`terms-of-sale-2026-11.ts`, the club's Google Doc verbatim) with its
+factual errors about the shop corrected: collection only, no accounts, BOB
+Wallet and card payments confirmed automatically, e-mail only, card refunds to
+the card, the second 9.4 renumbered 9.5, and no reference to a Privacy and
+Cookie Policy (none exists). Still for the club to confirm: VAT (4.1), the
+legal name ("Athletico Club SC"), the public contact (7, 16) and how the return
+authorization number is sent (9.2.1). They feed three things that must never
+disagree:
 
 - `/terms`: the web page (contents with jump links, numbered clauses,
   e-mails and phone numbers tappable), plus a "Cookies & storage" note that is
