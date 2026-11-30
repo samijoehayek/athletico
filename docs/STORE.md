@@ -99,14 +99,15 @@ Still open with the club:
       adult S–3XL, the chart's ASIA column; socks and sock sleeves are
       KIDS/ADULT; the cheer parent T-shirt is adult only; bags, bottle, towel,
       scarf, fanion and cap are ONE SIZE.
-- [ ] **Missing colour photos**: thermal pant and top in blue and black, white
-      sock sleeves. Until they arrive these options borrow the photo they have,
-      and the product page says "Photo shows the white version"
-      (`Colourway.photoOf`).
-- [ ] **Higher-resolution photos**: fan fanion (178×236 px original), fan scarf,
-      techshirt, cotton short.
-- [ ] **Cheer parent T-shirt**: photos 2 and 3 show the same "Athletico S.C.
-      Since 2006" print, so it is sold as two designs, not three. Confirm.
+- [ ] **Black thermals**: the club's 27 Nov price list no longer lists the
+      black thermal pant and top. They're still on the site, showing the white
+      photo ("Photo shows the white version"), until the club confirms.
+- [x] **Photos (27 Nov set)**: sharper photos for bags, fanion, scarf, cotton
+      shirt and short, techshirt, sleeveless, sweat pant and white thermals;
+      first photos for the blue thermals and white sock sleeves. Framed with
+      `node scripts/normalise-product-photo.mjs "<source>" <name>`.
+- [x] **Cheer parent T-shirt**: three designs: I Raise Champions, Athletico
+      S.C. Since 2006, 12th Player.
 - [x] **Size guide**: the chart's ASIA / EU / USA / BRA conversion, opened from
       "Size guide" on every product sized from the chart. The chart has no
       body measurements.

@@ -62,11 +62,11 @@ export const PRODUCTS: Product[] = [
     name: "Training Thermal Pant",
     categories: ["thermals"],
     priceUSD: 30,
-    images: [img("thermal-pant")],
+    images: [img("thermal-pant-blue")],
     colourways: [
-      borrowed("blue", "Blue", BLUE, [img("thermal-pant")], "White"),
-      { id: "white", name: "White", hex: WHITE, images: [img("thermal-pant")] },
-      borrowed("black", "Black", BLACK, [img("thermal-pant")], "White"),
+      { id: "blue", name: "Blue", hex: BLUE, images: [img("thermal-pant-blue")] },
+      { id: "white", name: "White", hex: WHITE, images: [img("thermal-pant-white")] },
+      borrowed("black", "Black", BLACK, [img("thermal-pant-white")], "White"),
     ],
     variants: sizes("ATH-THP", CLOTHING),
   },
@@ -75,11 +75,11 @@ export const PRODUCTS: Product[] = [
     name: "Training Thermal Top",
     categories: ["thermals"],
     priceUSD: 30,
-    images: [img("thermal-top")],
+    images: [img("thermal-top-blue")],
     colourways: [
-      borrowed("black", "Black", BLACK, [img("thermal-top")], "White"),
-      borrowed("blue", "Blue", BLUE, [img("thermal-top")], "White"),
-      { id: "white", name: "White", hex: WHITE, images: [img("thermal-top")] },
+      borrowed("black", "Black", BLACK, [img("thermal-top-white")], "White"),
+      { id: "blue", name: "Blue", hex: BLUE, images: [img("thermal-top-blue")] },
+      { id: "white", name: "White", hex: WHITE, images: [img("thermal-top-white")] },
     ],
     variants: sizes("ATH-THT", CLOTHING),
   },
@@ -125,17 +125,13 @@ export const PRODUCTS: Product[] = [
     categories: ["cheer"],
     priceUSD: 20,
     images: [img("cheer-tshirt-1")],
-    // Same blue T-shirt, two back prints. The client's photos 2 and 3 show the
-    // same "Since 2006" print, so that design carries both of them.
+    // Same blue T-shirt, three back prints (photo 2 became "12th Player" in the
+    // club's Nov 2026 photos).
     optionLabel: "Design",
     colourways: [
       { id: "raise-champions", name: "I Raise Champions", hex: BLUE, images: [img("cheer-tshirt-1")] },
-      {
-        id: "since-2006",
-        name: "Athletico S.C. Since 2006",
-        hex: BLUE,
-        images: [img("cheer-tshirt-2"), img("cheer-tshirt-3")],
-      },
+      { id: "since-2006", name: "Athletico S.C. Since 2006", hex: BLUE, images: [img("cheer-tshirt-3")] },
+      { id: "12th-player", name: "12th Player", hex: BLUE, images: [img("cheer-tshirt-2")] },
     ],
     // A parents' shirt, so adult sizes only.
     variants: sizes("ATH-CHT", ADULT),
@@ -235,7 +231,7 @@ export const PRODUCTS: Product[] = [
     images: [img("sock-sleeves-blue")],
     colourways: [
       { id: "blue", name: "Blue", hex: BLUE, images: [img("sock-sleeves-blue")] },
-      borrowed("white", "White", WHITE, [img("sock-sleeves-blue")], "Blue"),
+      { id: "white", name: "White", hex: WHITE, images: [img("sock-sleeves-white")] },
     ],
     variants: sizes("ATH-SLV", SOCKS),
   },
