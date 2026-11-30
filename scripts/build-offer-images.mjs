@@ -1,12 +1,14 @@
 // scripts/build-offer-images.mjs
 //
-// Builds the picture of each Christmas offer: the hoodie in each colour with
-// the offer's extra item beside it, on white, in the store's 1280×1600 frame.
+// Builds the pictures of the store's bundles, on white, in the store's
+// 1280×1600 frame: each Christmas offer (the hoodie in each colour with the
+// offer's extra item) and the Winter Package (jacket, back bag, towel).
 // Re-run after replacing any of the source photos:
 //
 //   node scripts/build-offer-images.mjs
 //
-// Writes public/store/products/offer-<offer slug>-<colour>.jpg
+// Writes public/store/products/offer-<offer slug>-<colour>.jpg and
+// public/store/products/winter-package.jpg
 
 import path from "node:path";
 import sharp from "sharp";
@@ -42,13 +44,14 @@ const OFFERS = [
 
 /** The item cut to its own outline (the photos are on white), fitted into a box. */
 async function fitted(file, box) {
-  const trimmed = await sharp(path.join(DIR, file))
+  // Some photos sit on 253 grey rather than pure white; lift that to white so
+  // no faint box shows around the item. Trimmed in a second step: within one
+  // pipeline sharp trims before it flattens and adjusts.
+  const onWhite = await sharp(path.join(DIR, file))
     .flatten({ background: "#ffffff" })
-    // Some photos sit on 253 grey rather than pure white; lift that to white so
-    // no faint box shows around the item.
     .linear(255 / 250, 0)
-    .trim({ background: "#ffffff", threshold: 18 })
     .toBuffer();
+  const trimmed = await sharp(onWhite).trim({ background: "#ffffff", threshold: 18 }).toBuffer();
   const { data, info } = await sharp(trimmed)
     .resize(box.width, box.height, { fit: "inside" })
     .toBuffer({ resolveWithObject: true });
@@ -72,3 +75,16 @@ for (const offer of OFFERS) {
     console.log("wrote", path.relative(process.cwd(), out));
   }
 }
+
+// Winter Package: the jacket large on the left, the bag and towel stacked right.
+const PACKAGE = [
+  ["waterproof-jacket.jpg", { left: 50, top: 220, width: 720, height: 1160 }],
+  ["back-bag.jpg", { left: 800, top: 150, width: 430, height: 640 }],
+  ["microfiber-towel.jpg", { left: 860, top: 850, width: 310, height: 600 }],
+];
+const packageOut = path.join(DIR, "winter-package.jpg");
+await sharp({ create: { width: W, height: H, channels: 3, background: "#ffffff" } })
+  .composite(await Promise.all(PACKAGE.map(([file, box]) => fitted(file, box))))
+  .jpeg({ quality: 82, mozjpeg: true })
+  .toFile(packageOut);
+console.log("wrote", path.relative(process.cwd(), packageOut));

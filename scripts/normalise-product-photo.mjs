@@ -24,10 +24,10 @@ if (args.length === 0 || args.length % 2) {
 
 for (let i = 0; i < args.length; i += 2) {
   const [src, name] = [args[i], args[i + 1]];
-  const item = await sharp(src)
-    .flatten({ background: "#ffffff" })
-    .trim({ background: "#ffffff", threshold: 18 })
-    .toBuffer();
+  // Two steps: within one pipeline sharp trims before it flattens, so a
+  // transparent PNG's margins would never be cut.
+  const onWhite = await sharp(src).flatten({ background: "#ffffff" }).toBuffer();
+  const item = await sharp(onWhite).trim({ background: "#ffffff", threshold: 18 }).toBuffer();
   const { data, info } = await sharp(item)
     .resize(BOX.width, BOX.height, { fit: "inside", withoutEnlargement: false })
     .toBuffer({ resolveWithObject: true });
