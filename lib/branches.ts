@@ -83,7 +83,7 @@ export const BRANCHES: Branch[] = [
   {
     id: "dik-el-mahdi",
     name: "Champville - Dik el Mahdi",
-    phone: "+961 71 402 444",
+    phone: "+961 70 886 980",
     mapUrl: "https://maps.app.goo.gl/rVJZNREX43geHS3VA",
     lat: 33.9334759,
     lng: 35.6198336,
