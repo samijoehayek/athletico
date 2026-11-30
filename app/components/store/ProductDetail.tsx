@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { defaultColourwayId } from "@/lib/store/catalog";
+import { bundleWorthUSD, defaultColourwayId, getProduct } from "@/lib/store/catalog";
 import { useCart } from "@/lib/store/cart-context";
 import { COLLECTION_ETA, formatUSD } from "@/lib/store/pricing";
 import type { Product } from "@/lib/store/types";
@@ -46,6 +46,11 @@ export default function ProductDetail({ product }: { product: Product }) {
           { label: "Adults", variants: adults },
         ]
       : [{ label: null, variants: product.variants }];
+
+  // A seasonal offer: what's in it, and what it would cost bought separately.
+  const worth = bundleWorthUSD(product);
+  const saving = worth !== null && worth > product.priceUSD ? worth - product.priceUSD : 0;
+  const included = product.bundle?.includes.map((s) => getProduct(s)).filter((p) => p !== undefined) ?? [];
 
   const personalisationBlocked = personal.enabled && isBlocked(personal.name);
   const personalisationEmpty = personal.enabled && !personal.name && !personal.number;
@@ -93,10 +98,41 @@ export default function ProductDetail({ product }: { product: Product }) {
           </div>
 
           <div>
+            {product.bundle && (
+              <p className="text-[#2B87C8] text-xs font-bold uppercase tracking-[0.22em] mb-3">
+                {product.bundle.label}
+              </p>
+            )}
             <h1 className="text-[#0B3E80] font-extrabold uppercase text-3xl sm:text-4xl md:text-5xl leading-[0.95]">
               {product.name}
             </h1>
-            <p className="text-[#0B3E80] font-bold text-2xl md:text-3xl mt-4">{formatUSD(unitPrice)}</p>
+            <p className="text-[#0B3E80] font-bold text-2xl md:text-3xl mt-4">
+              {formatUSD(unitPrice)}
+              {saving > 0 && (
+                <span className="ml-3 align-middle text-[#0B3E80]/45 text-base md:text-lg font-medium line-through">
+                  {formatUSD(worth!)}
+                </span>
+              )}
+            </p>
+            {saving > 0 && (
+              <p className="text-[#0B3E80]/70 text-sm mt-1">You save {formatUSD(saving)} on buying them separately.</p>
+            )}
+
+            {included.length > 0 && (
+              <div className="mt-6 border-l-2 border-[#2B87C8] pl-4">
+                <p className="text-[#0B3E80]/60 text-xs uppercase tracking-wider mb-2">Includes</p>
+                <ul className="space-y-1 text-[#0B3E80] text-sm">
+                  {included.map((p, i) => (
+                    <li key={p.slug}>
+                      <span className="font-bold">{p.name}</span>
+                      <span className="text-[#0B3E80]/60">
+                        {i === 0 ? " · choose the colour and size below" : " · one size"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {product.colourways && product.colourways.length > 1 && (
               <div className="mt-8">

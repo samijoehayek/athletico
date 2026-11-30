@@ -77,6 +77,12 @@ export interface Product {
   details?: string[];
   /** Promotes the product into the featured band on the store landing page. */
   featured?: boolean;
+  /**
+   * A seasonal offer sold as one item: the catalogue products it contains. Its
+   * colours and sizes are the first product's (the hoodie); the others are one
+   * size. Their prices added up are what the offer is "worth".
+   */
+  bundle?: { includes: string[]; label: string };
 }
 
 /** What the browser is allowed to send us. Prices are deliberately absent. */

@@ -282,6 +282,21 @@ A product can appear under more than one section of the price list
 (`categories: ["cheer", "gadgets"]` for the cap), and `featured: true` puts it in
 the navy band inside the grid, headed by its first section's name.
 
+### Christmas offers
+
+`OFFERS` in `lib/store/catalog.ts`: the hoodie plus one item, sold as one line
+(the sheet reads `HOODIE + CAP`, size, colour; SKUs `ATH-XMS-…`). They show in
+the "Gift the passion" band under the store hero (`ChristmasOffers.tsx`), not
+in the grid. The colours, sizes and stock are the hoodie's; an offer sells out
+if its extra item does. "Save $X" and the struck-through price show only when
+the offer costs less than its items bought separately.
+
+- Price: the fourth argument of each `christmasOffer(...)` line.
+- Pictures: `node scripts/build-offer-images.mjs` rebuilds them from the
+  product photos; run it after replacing the hoodie, cap, bottle or scarf photo.
+- End of season: `CHRISTMAS_OFFERS_ON = false` removes the band and the offer
+  pages, and the server stops accepting them.
+
 ---
 
 ## 6. Security notes

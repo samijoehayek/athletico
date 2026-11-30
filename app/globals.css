@@ -54,6 +54,32 @@ li {
   }
 }
 
+/* Snowfall in the store's Christmas band (ChristmasOffers.tsx). The column is
+   as tall as the band, so translating it by its own height crosses the band. */
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -4%, 0);
+  }
+  to {
+    transform: translate3d(14px, 100%, 0);
+  }
+}
+
+.snow-column {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* Paused rather than removed: the negative delays leave each flake at its own
+   point in the fall, so the band keeps its scattered snow, standing still. */
+@media (prefers-reduced-motion: reduce) {
+  .snow-column {
+    animation-play-state: paused;
+  }
+}
+
 /* Printing. Used to generate the Terms & Conditions PDF (scripts/build-terms-pdf.sh)
    and by anyone printing a page from the browser. Margin boxes put page numbers
    in the footer on browsers that support them (Chrome 131+); others ignore them. */

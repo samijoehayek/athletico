@@ -7,7 +7,7 @@ import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import ProductDetail from "../../components/store/ProductDetail";
 import RelatedProducts from "../../components/store/RelatedProducts";
-import { PRODUCTS, getProduct, getRelated } from "@/lib/store/catalog";
+import { ALL_PRODUCTS, getProduct, getRelated } from "@/lib/store/catalog";
 import type { Product } from "@/lib/store/types";
 
 /**
@@ -22,7 +22,7 @@ function describe(product: Product): string {
 }
 
 export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+  return ALL_PRODUCTS.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({

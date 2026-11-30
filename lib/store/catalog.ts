@@ -293,8 +293,65 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+// ── Christmas offers ──────────────────────────────────────────────────────
+// Shown in their own band at the top of the store, not in the grid. Each is
+// the hoodie (customer picks colour and size) plus a one-size item, sold as a
+// single line so the order sheet reads "HOODIE + CAP", size, colour.
+
+/** Set to false after the season to take the offers off the site. */
+export const CHRISTMAS_OFFERS_ON = true;
+
+function christmasOffer(
+  slug: string,
+  name: string,
+  extraSlug: string,
+  priceUSD: number,
+  skuCode: string,
+): Product {
+  const hoodie = PRODUCTS.find((p) => p.slug === "hoodie")!;
+  const extra = PRODUCTS.find((p) => p.slug === extraSlug)!;
+  const extraOut = extra.variants.every((v) => v.stock === "out");
+  const offerImage = (colour: string) => img(`offer-${slug}-${colour}`);
+  return {
+    slug,
+    name,
+    categories: hoodie.categories,
+    priceUSD,
+    images: [offerImage("white"), ...hoodie.images],
+    // The offer's own picture of both items first, then each item on its own.
+    colourways: hoodie.colourways!.map((c) => ({
+      ...c,
+      images: [offerImage(c.id), ...c.images, ...extra.images],
+    })),
+    // The hoodie's sizes and stock; nothing can be ordered if the extra runs out.
+    variants: hoodie.variants.map((v) => ({
+      size: v.size,
+      sku: `ATH-XMS-${skuCode}-${v.size}`,
+      stock: extraOut ? "out" : v.stock,
+    })),
+    bundle: { includes: [hoodie.slug, extra.slug], label: "Christmas offer" },
+  };
+}
+
+export const OFFERS: Product[] = CHRISTMAS_OFFERS_ON
+  ? [
+      christmasOffer("christmas-hoodie-cap", "Hoodie + Cap", "field-cap", 60, "CAP"),
+      christmasOffer("christmas-hoodie-bottle", "Hoodie + Water Bottle", "water-bottle", 60, "BTL"),
+      christmasOffer("christmas-hoodie-scarf", "Hoodie + Scarf", "fan-scarf", 55, "SCF"),
+    ]
+  : [];
+
+/** Every product with a page: the range plus any seasonal offers. */
+export const ALL_PRODUCTS: Product[] = [...PRODUCTS, ...OFFERS];
+
 export function getProduct(slug: string): Product | undefined {
-  return PRODUCTS.find((p) => p.slug === slug);
+  return ALL_PRODUCTS.find((p) => p.slug === slug);
+}
+
+/** What the items in an offer cost bought one by one. */
+export function bundleWorthUSD(product: Product): number | null {
+  if (!product.bundle) return null;
+  return product.bundle.includes.reduce((sum, s) => sum + (getProduct(s)?.priceUSD ?? 0), 0);
 }
 
 /**
@@ -316,6 +373,11 @@ export function categoryLabel(id: Category): string {
 export function getRelated(slug: string, limit = 4): Product[] {
   const product = getProduct(slug);
   if (!product) return [];
+  // An offer suggests the items it's made of, then the other offers.
+  if (product.bundle) {
+    const parts = product.bundle.includes.map(getProduct).filter((p): p is Product => Boolean(p));
+    return [...parts, ...OFFERS.filter((o) => o.slug !== slug)].slice(0, limit);
+  }
   const shares = (p: Product) => p.categories.some((c) => product.categories.includes(c));
   const sameCategory = PRODUCTS.filter((p) => p.slug !== slug && shares(p));
   const filler = PRODUCTS.filter((p) => p.slug !== slug && !shares(p));
