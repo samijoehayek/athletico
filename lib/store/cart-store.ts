@@ -28,10 +28,13 @@ function loadOnce() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
     if (Array.isArray(parsed)) {
-      items = parsed.filter(
-        (i): i is CartLineInput =>
-          i && typeof i.slug === "string" && typeof i.size === "string" && Number(i.qty) > 0,
-      );
+      items = parsed
+        .filter(
+          (i): i is CartLineInput =>
+            i && typeof i.slug === "string" && typeof i.size === "string" && Number(i.qty) > 0,
+        )
+        // The size chart (Nov 2026) writes XXL as 2XL; keep bags saved before it.
+        .map((i) => (i.size === "XXL" ? { ...i, size: "2XL" } : i));
     }
   } catch {
     // Private mode, blocked storage, or corrupt JSON — start empty.

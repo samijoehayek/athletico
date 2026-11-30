@@ -6,16 +6,24 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
+import { isKidsSize, SIZE_CHART } from "@/lib/store/sizes";
 
-// The club's measurement table goes here. Until it arrives the list stays empty,
-// and the product page hides the "Size guide" link rather than show invented
-// numbers (the placeholder XS–XXL table was removed in Nov 2026).
-const APPAREL_ROWS: { size: string; chest: string; waist: string; length: string }[] = [];
+export default function SizeGuideDrawer({
+  open,
+  onClose,
+  sizes,
+  selected,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** The product's sizes: only their rows are shown. */
+  sizes: string[];
+  /** The size picked on the page, highlighted in the table. */
+  selected: string | null;
+}) {
+  const rows = SIZE_CHART.filter((r) => sizes.includes(r.asia));
+  const hasKids = rows.some((r) => isKidsSize(r.asia));
 
-/** False until the club's real measurements are filled in above. */
-export const HAS_SIZE_GUIDE = APPAREL_ROWS.length > 0;
-
-export default function SizeGuideDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -61,39 +69,46 @@ export default function SizeGuideDrawer({ open, onClose }: { open: boolean; onCl
 
             <div className="flex-1 overflow-y-auto px-6 py-6">
               <p className="text-[#0B3E80]/60 text-sm mb-5 leading-relaxed">
-                Measurements in centimetres. If you are between sizes, size up — our match shirts
-                are cut close.
+                Our sizes are in the first column. Find the size you usually wear in Europe, the US
+                or Brazil to see which one to order.
+                {hasKids && " Kids' sizes are the child's height in centimetres."}
               </p>
 
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-[#0B3E80] text-white">
-                    <th className="text-left px-3 py-2.5 font-bold uppercase text-xs tracking-wider">Size</th>
-                    <th className="text-left px-3 py-2.5 font-bold uppercase text-xs tracking-wider">Chest</th>
-                    <th className="text-left px-3 py-2.5 font-bold uppercase text-xs tracking-wider">Waist</th>
-                    <th className="text-left px-3 py-2.5 font-bold uppercase text-xs tracking-wider">Length</th>
+                    <th scope="col" className="text-left px-3 py-2.5 font-bold uppercase text-xs tracking-wider">
+                      Athletico
+                    </th>
+                    <th scope="col" className="text-left px-3 py-2.5 font-bold uppercase text-xs tracking-wider">EU</th>
+                    <th scope="col" className="text-left px-3 py-2.5 font-bold uppercase text-xs tracking-wider">USA</th>
+                    <th scope="col" className="text-left px-3 py-2.5 font-bold uppercase text-xs tracking-wider">BRA</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {APPAREL_ROWS.map((r, i) => (
-                    <tr key={r.size} className={i % 2 ? "bg-white/60" : ""}>
-                      <td className="px-3 py-2.5 font-bold text-[#0B3E80]">{r.size}</td>
-                      <td className="px-3 py-2.5 text-[#0B3E80]/70">{r.chest}</td>
-                      <td className="px-3 py-2.5 text-[#0B3E80]/70">{r.waist}</td>
-                      <td className="px-3 py-2.5 text-[#0B3E80]/70">{r.length}</td>
-                    </tr>
-                  ))}
+                  {rows.map((r, i) => {
+                    const isSelected = r.asia === selected;
+                    // A rule between the kids' and adults' sizes, where numbers turn to letters.
+                    const startsAdults = i > 0 && isKidsSize(rows[i - 1].asia) && !isKidsSize(r.asia);
+                    return (
+                      <tr
+                        key={r.asia}
+                        aria-current={isSelected ? "true" : undefined}
+                        className={`${
+                          isSelected ? "bg-[#2B87C8]/15" : i % 2 ? "bg-white/60" : ""
+                        } ${startsAdults ? "border-t-2 border-[#0B3E80]/25" : ""}`}
+                      >
+                        <th scope="row" className="text-left px-3 py-2.5 font-bold text-[#0B3E80]">
+                          {r.asia}
+                        </th>
+                        <td className="px-3 py-2.5 text-[#0B3E80]/70">{r.eu}</td>
+                        <td className="px-3 py-2.5 text-[#0B3E80]/70">{r.usa}</td>
+                        <td className="px-3 py-2.5 text-[#0B3E80]/70">{r.bra}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
-
-              <h3 className="text-[#0B3E80] font-bold uppercase text-sm tracking-wide mt-8 mb-2">
-                How to measure
-              </h3>
-              <ul className="text-[#0B3E80]/70 text-sm space-y-2 list-disc pl-4 marker:text-[#2B87C8]">
-                <li>Chest — around the fullest part, under the arms, tape level.</li>
-                <li>Waist — around the natural waistline, keeping one finger under the tape.</li>
-                <li>Length — from the highest point of the shoulder straight down.</li>
-              </ul>
             </div>
           </motion.div>
         </>

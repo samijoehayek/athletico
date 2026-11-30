@@ -12,7 +12,8 @@ import { COLLECTION_ETA, formatUSD } from "@/lib/store/pricing";
 import type { Product } from "@/lib/store/types";
 import KitCustomiser, { isBlocked, type PersonalisationValue } from "./KitCustomiser";
 import ProductGallery from "./ProductGallery";
-import SizeGuideDrawer, { HAS_SIZE_GUIDE } from "./SizeGuideDrawer";
+import { isKidsSize, usesSizeChart } from "@/lib/store/sizes";
+import SizeGuideDrawer from "./SizeGuideDrawer";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const { add } = useCart();
@@ -31,6 +32,20 @@ export default function ProductDetail({ product }: { product: Product }) {
   const optionLabel = product.optionLabel ?? "Colour";
   const selectedVariant = product.variants.find((v) => v.size === size);
   const soldOut = product.variants.every((v) => v.stock === "out");
+  const sizes = product.variants.map((v) => v.size);
+  const hasSizeGuide = usesSizeChart(sizes);
+  // Kids' sizes are numbers (height in cm), adults' are letters. When a product
+  // comes in both, they're shown as two labelled rows so the numbers don't read
+  // as adult sizes.
+  const kids = product.variants.filter((v) => isKidsSize(v.size));
+  const adults = product.variants.filter((v) => !isKidsSize(v.size));
+  const sizeGroups =
+    kids.length > 0 && adults.length > 0
+      ? [
+          { label: "Kids · height in cm", variants: kids },
+          { label: "Adults", variants: adults },
+        ]
+      : [{ label: null, variants: product.variants }];
 
   const personalisationBlocked = personal.enabled && isBlocked(personal.name);
   const personalisationEmpty = personal.enabled && !personal.name && !personal.number;
@@ -146,8 +161,7 @@ export default function ProductDetail({ product }: { product: Product }) {
             <div className="mt-8">
               <div className="flex items-baseline justify-between mb-3">
                 <p className="text-[#0B3E80]/60 text-xs uppercase tracking-wider">Size</p>
-                {/* Hidden until the club sends its measurement table. */}
-                {HAS_SIZE_GUIDE && (
+                {hasSizeGuide && (
                   <button
                     type="button"
                     onClick={() => setGuideOpen(true)}
@@ -157,29 +171,38 @@ export default function ProductDetail({ product }: { product: Product }) {
                   </button>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2">
-                {product.variants.map((v) => {
-                  const out = v.stock === "out";
-                  const active = v.size === size;
-                  return (
-                    <button
-                      key={v.sku}
-                      type="button"
-                      disabled={out}
-                      onClick={() => setSize(v.size)}
-                      aria-pressed={active}
-                      className={`min-w-[3rem] px-3 h-12 text-sm font-medium border transition-all ${
-                        out
-                          ? "border-[#0B3E80]/15 text-[#0B3E80]/30 line-through cursor-not-allowed"
-                          : active
-                            ? "bg-[#0B3E80] text-white border-[#0B3E80]"
-                            : "border-[#0B3E80]/30 text-[#0B3E80] hover:border-[#0B3E80] hover:bg-[#0B3E80]/5"
-                      }`}
-                    >
-                      {v.size}
-                    </button>
-                  );
-                })}
+              <div className="space-y-4">
+                {sizeGroups.map((group) => (
+                  <div key={group.label ?? "all"}>
+                    {group.label && (
+                      <p className="text-[#0B3E80]/45 text-[11px] uppercase tracking-wider mb-2">{group.label}</p>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                      {group.variants.map((v) => {
+                        const out = v.stock === "out";
+                        const active = v.size === size;
+                        return (
+                          <button
+                            key={v.sku}
+                            type="button"
+                            disabled={out}
+                            onClick={() => setSize(v.size)}
+                            aria-pressed={active}
+                            className={`min-w-[3rem] px-3 h-12 text-sm font-medium border transition-all ${
+                              out
+                                ? "border-[#0B3E80]/15 text-[#0B3E80]/30 line-through cursor-not-allowed"
+                                : active
+                                  ? "bg-[#0B3E80] text-white border-[#0B3E80]"
+                                  : "border-[#0B3E80]/30 text-[#0B3E80] hover:border-[#0B3E80] hover:bg-[#0B3E80]/5"
+                            }`}
+                          >
+                            {v.size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
               {selectedVariant?.stock === "low" && (
                 <p className="text-[#0B3E80]/60 text-xs mt-2">Only a few left in this size.</p>
@@ -240,7 +263,14 @@ export default function ProductDetail({ product }: { product: Product }) {
         </div>
       </div>
 
-      {HAS_SIZE_GUIDE && <SizeGuideDrawer open={guideOpen} onClose={() => setGuideOpen(false)} />}
+      {hasSizeGuide && (
+        <SizeGuideDrawer
+          open={guideOpen}
+          onClose={() => setGuideOpen(false)}
+          sizes={sizes}
+          selected={size}
+        />
+      )}
     </section>
   );
 }

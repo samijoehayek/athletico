@@ -94,10 +94,11 @@ frame, JPEG q82.
 
 Still open with the club:
 
-- [ ] **Sizes**: the price list has none. Clothing uses kids' heights
-      120/130/140/150/160 (as written on the club's order sheet) plus adult
-      S–XXL; socks and sock sleeves are KIDS/ADULT; the cheer parent T-shirt is
-      adult only; bags, bottle, towel, scarf, fanion and cap are ONE SIZE.
+- [x] **Sizes**: from the supplier's size chart (`SIZES CHART.pdf`, Nov 2026),
+      in `lib/store/sizes.ts`. Clothing runs kids 110–160 (height in cm) and
+      adult S–3XL, the chart's ASIA column; socks and sock sleeves are
+      KIDS/ADULT; the cheer parent T-shirt is adult only; bags, bottle, towel,
+      scarf, fanion and cap are ONE SIZE.
 - [ ] **Missing colour photos**: thermal pant and top in blue and black, white
       sock sleeves. Until they arrive these options borrow the photo they have,
       and the product page says "Photo shows the white version"
@@ -106,9 +107,9 @@ Still open with the club:
       techshirt, cotton short.
 - [ ] **Cheer parent T-shirt**: photos 2 and 3 show the same "Athletico S.C.
       Since 2006" print, so it is sold as two designs, not three. Confirm.
-- [ ] **Size guide**: the club's measurement table. Until then the list in
-      `app/components/store/SizeGuideDrawer.tsx` is empty and the "Size guide"
-      link is hidden (`HAS_SIZE_GUIDE`).
+- [x] **Size guide**: the chart's ASIA / EU / USA / BRA conversion, opened from
+      "Size guide" on every product sized from the chart. The chart has no
+      body measurements.
 - [ ] **Long-sleeve polos** (white, black): photographed but not priced, so not
       listed.
 - [ ] **Match uniform**: not sold at launch. The Kit Customiser (name and number
@@ -269,7 +270,7 @@ price change is recorded in git.
 Stock is set by hand per size:
 
 ```ts
-variants: sizes("ATH-TRK", CLOTHING, { "140": "low", XXL: "out" }),
+variants: sizes("ATH-TRK", CLOTHING, { "140": "low", "2XL": "out" }),
 ```
 
 `"in"` (default) · `"low"` shows a *Last few* badge · `"out"` renders the size

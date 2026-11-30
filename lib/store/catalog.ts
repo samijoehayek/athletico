@@ -5,10 +5,10 @@
 // at three to four orders a day that is more accurate than an automated count.
 //
 // SOURCE: the club's "merch price list.xlsx" and product photos (Nov 2026).
-// Names and prices are the club's; the price list has no sizes, so the size
-// runs below are the agreed defaults until the club confirms them (see
-// docs/shop-launch-plan.md, section 2.1).
+// Names and prices are the club's. Clothing sizes come from the supplier's
+// size chart (lib/store/sizes.ts).
 
+import { ADULT_SIZES, KIDS_SIZES } from "./sizes";
 import type { Category, Colourway, Product } from "./types";
 
 export const CATEGORIES: { id: Category | "all"; label: string }[] = [
@@ -22,10 +22,9 @@ export const CATEGORIES: { id: Category | "all"; label: string }[] = [
   { id: "casuals", label: "Casuals" },
 ];
 
-/** Kids' sizes by height in cm, as the club writes them on its order sheet. */
-const KIDS = ["120", "130", "140", "150", "160"];
-const ADULT = ["S", "M", "L", "XL", "XXL"];
-const CLOTHING = [...KIDS, ...ADULT];
+/** Kids' sizes by height in cm (110–160), then adults' S–3XL: the chart's ASIA column. */
+const ADULT = ADULT_SIZES;
+const CLOTHING = [...KIDS_SIZES, ...ADULT_SIZES];
 const SOCKS = ["KIDS", "ADULT"];
 const ONE_SIZE = ["ONE SIZE"];
 
