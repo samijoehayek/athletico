@@ -38,18 +38,27 @@ export interface Colourway {
    * which version the photo shows, so nobody orders from a misleading picture.
    */
   photoOf?: string;
+  /** This colour's back for the name-and-number preview, when it has its own. */
+  back?: PrintBack;
 }
 
-export interface Personalisation {
-  priceUSD: number;
-  maxChars: number;
-  /** Straight-on photo of the back of the shirt the name/number render onto. */
-  backImage: string;
+/** A straight-on photo of a shirt's back, and where and how the print goes on it. */
+export interface PrintBack {
+  image: string;
   /**
    * Colour the name and number are printed in. Must contrast with the garment:
    * off-white on a dark shirt, navy on a light one. Defaults to off-white.
    */
   printColor?: string;
+  /** Where the name starts, as a percentage from the top of the photo. Centred when unset. */
+  printTop?: number;
+}
+
+export interface Personalisation {
+  priceUSD: number;
+  maxChars: number;
+  /** The back the preview shows; a colour's own `back` replaces it. */
+  back: PrintBack;
 }
 
 export interface Product {

@@ -51,6 +51,17 @@ const NAVY_BLUE = "#1B2552";
 const WHITE = "#FFFFFF";
 const BLACK = "#111111";
 
+/**
+ * Name and number on the back of a kit: $5, a name or surname of up to 10
+ * letters, and 0–99. Each colour has its own back photo (the club's photo with
+ * the "NAME 10" placeholder taken out), so the preview matches the shirt.
+ */
+const KIT_PRINT: Product["personalisation"] = {
+  priceUSD: 5,
+  maxChars: 10,
+  back: { image: img("kit-back-blue"), printColor: "#FFFFFF", printTop: 22.5 },
+};
+
 /** Everything sold on its own. Packages built from these are added below. */
 const RANGE: Product[] = [
   // ── Thermals ────────────────────────────────────────────────────────────
@@ -308,11 +319,24 @@ const RANGE: Product[] = [
     priceUSD: 70,
     images: [img("kit-blue"), img("kit-blue-short")],
     colourways: [
-      { id: "blue", name: "Blue", hex: BLUE, images: [img("kit-blue"), img("kit-blue-short")] },
-      { id: "white", name: "White", hex: WHITE, images: [img("kit-white"), img("kit-white-short")] },
+      {
+        id: "blue",
+        name: "Blue",
+        hex: BLUE,
+        images: [img("kit-blue"), img("kit-blue-short")],
+        back: { image: img("kit-back-blue"), printColor: "#FFFFFF", printTop: 22.5 },
+      },
+      {
+        id: "white",
+        name: "White",
+        hex: WHITE,
+        images: [img("kit-white"), img("kit-white-short")],
+        back: { image: img("kit-back-white"), printColor: "#042F85", printTop: 32 },
+      },
     ],
     variants: sizes("ATH-KIT", CLOTHING),
     details: ["Includes shirt, short and socks"],
+    personalisation: KIT_PRINT,
   },
   {
     slug: "goalkeeper-kit",
@@ -326,16 +350,19 @@ const RANGE: Product[] = [
         name: "Orange",
         hex: "#F26A1B",
         images: [img("goalkeeper-kit-orange"), img("goalkeeper-kit-orange-short")],
+        back: { image: img("kit-back-orange"), printColor: "#FFFFFF", printTop: 31.9 },
       },
       {
         id: "black",
         name: "Black",
         hex: BLACK,
         images: [img("goalkeeper-kit-black"), img("goalkeeper-kit-black-short")],
+        back: { image: img("kit-back-black"), printColor: "#FFFFFF", printTop: 36 },
       },
     ],
     variants: sizes("ATH-GKK", CLOTHING),
     details: ["Includes shirt, short and socks"],
+    personalisation: KIT_PRINT,
   },
 ];
 

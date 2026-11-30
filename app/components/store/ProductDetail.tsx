@@ -258,6 +258,7 @@ export default function ProductDetail({ product }: { product: Product }) {
               <div className="mt-8">
                 <KitCustomiser
                   personalisation={product.personalisation}
+                  back={colourway?.back ?? product.personalisation.back}
                   value={personal}
                   onChange={setPersonal}
                   productName={product.name}

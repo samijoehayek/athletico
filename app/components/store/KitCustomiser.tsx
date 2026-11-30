@@ -10,7 +10,7 @@
 import Image from "next/image";
 import { useId } from "react";
 import { formatUSD } from "@/lib/store/pricing";
-import type { Personalisation } from "@/lib/store/types";
+import type { Personalisation, PrintBack } from "@/lib/store/types";
 
 export interface PersonalisationValue {
   enabled: boolean;
@@ -41,13 +41,23 @@ export function sanitiseNumber(raw: string): string {
   return String(Number(digits));
 }
 
+/** Dark print on a light shirt multiplies into the fabric; light print on a dark one would vanish that way. */
+function isDark(hex: string): boolean {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+}
+
 export default function KitCustomiser({
   personalisation,
+  back,
   value,
   onChange,
   productName,
 }: {
   personalisation: Personalisation;
+  /** The selected colour's back, or the product's. */
+  back: PrintBack;
   value: PersonalisationValue;
   onChange: (next: PersonalisationValue) => void;
   productName: string;
@@ -55,7 +65,8 @@ export default function KitCustomiser({
   const nameId = useId();
   const numberId = useId();
   const blocked = isBlocked(value.name);
-  const printColor = personalisation.printColor ?? "#F1EAEA";
+  const printColor = back.printColor ?? "#F1EAEA";
+  const blend = isDark(printColor) ? "mix-blend-multiply" : "";
 
   return (
     <div className="border border-[#0B3E80]/20 bg-white">
@@ -78,20 +89,27 @@ export default function KitCustomiser({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-5">
           <div className="relative aspect-[4/5] bg-[#e3e9f2] overflow-hidden">
             <Image
-              src={personalisation.backImage}
+              src={back.image}
               alt={`Back of the ${productName}`}
               fill
               sizes="(max-width: 640px) 90vw, 260px"
               className="object-cover"
             />
 
+            {/* `top` is a percentage of the photo's height, so the print sits where
+                the club's placeholder was on that shirt. */}
             <div
-              className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"
-              style={{ transform: "perspective(560px) rotateX(7deg)" }}
+              className={`absolute inset-x-0 flex flex-col items-center pointer-events-none ${
+                back.printTop === undefined ? "inset-y-0 justify-center" : ""
+              }`}
+              style={{
+                transform: "perspective(560px) rotateX(7deg)",
+                top: back.printTop === undefined ? undefined : `${back.printTop}%`,
+              }}
               aria-hidden
             >
               <span
-                className="uppercase font-bold leading-none mix-blend-multiply"
+                className={`uppercase font-bold leading-none ${blend}`}
                 style={{
                   color: printColor,
                   fontSize: "clamp(10px, 3.1vw, 17px)",
@@ -103,7 +121,7 @@ export default function KitCustomiser({
                 {value.name}
               </span>
               <span
-                className="font-bold leading-[0.82] mix-blend-multiply"
+                className={`font-bold leading-[0.82] ${blend}`}
                 style={{
                   color: printColor,
                   fontSize: "clamp(44px, 14vw, 86px)",

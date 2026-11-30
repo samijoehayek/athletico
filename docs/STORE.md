@@ -104,10 +104,11 @@ Still open with the club:
       Goalkeeper Kit (orange/black) $70 ("includes shirt, short and socks"), and
       the Winter Package $90 (waterproof jacket + back bag + microfiber towel,
       sold as one line like the Christmas offers).
-- [ ] **Kits**: the photos show "NAME 10" on the back. Name and number printing
-      isn't offered yet: it needs the club's fee and character limit, and a flat
-      photo of each shirt's back for the preview (`personalisation` in the
-      catalogue, rendered by the Kit Customiser).
+- [x] **Kits: name and number**: $5, up to 10 letters, 0–99, optional. The
+      preview uses each colour's back from the club's photo with the "NAME 10"
+      placeholder painted out (`kit-back-*.jpg`, `Colourway.back`), printed
+      where the placeholder was. Replace them with flat back photos if the
+      club ever sends some. The order sheet gets NAME TO PRINT and NUMBER.
 - [x] **Photos (27 Nov set)**: sharper photos for bags, fanion, scarf, cotton
       shirt and short, techshirt, sleeveless, sweat pant and white thermals;
       first photos for the blue thermals and white sock sleeves. Framed with
