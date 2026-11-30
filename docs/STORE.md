@@ -259,10 +259,10 @@ version 1 (`terms-of-sale-2026-11.ts`, the club's Google Doc verbatim) with its
 factual errors about the shop corrected: collection only, no accounts, BOB
 Wallet and card payments confirmed automatically, e-mail only, card refunds to
 the card, the second 9.4 renumbered 9.5, and no reference to a Privacy and
-Cookie Policy (none exists). Still for the club to confirm: VAT (4.1), the
-legal name ("Athletico Club SC"), the public contact (7, 16) and how the return
-authorization number is sent (9.2.1). They feed three things that must never
-disagree:
+Cookie Policy (none exists), and the return authorization number sent by
+e-mail (9.2.1). Confirmed by the club: prices include VAT (4.1), the legal name
+is "Athletico Club SC", and the contact in 7 and 16 is right. They feed three
+things that must never disagree:
 
 - `/terms`: the web page (contents with jump links, numbered clauses,
   e-mails and phone numbers tappable), plus a "Cookies & storage" note that is

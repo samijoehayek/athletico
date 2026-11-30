@@ -232,7 +232,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
       {
         "kind": "clause",
         "number": "9.2.1",
-        "text": "After you notify us, we will send you a return authorization number."
+        "text": "After you notify us, we will send you a return authorization number by e-mail."
       },
       {
         "kind": "clause",
