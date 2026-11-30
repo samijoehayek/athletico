@@ -86,6 +86,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/LUcjuVqpf9RnxCKM7",
     lat: 33.8776104,
     lng: 35.5310628,
+    image: "/branches/sin-el-fil.jpg",
   },
   {
     id: "dik-el-mahdi",
