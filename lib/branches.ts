@@ -23,6 +23,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/nY3A78bPXVdG6goR7",
     lat: 33.9166823,
     lng: 35.6336115,
+    image: "/branches/cornet-chahwan.jpg",
   },
   {
     id: "sami-el-soleh",
@@ -31,6 +32,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/HNs3XKgWSRuZysHm9",
     lat: 33.8713467,
     lng: 35.5176699,
+    image: "/branches/sami-el-soleh.jpg",
   },
   {
     id: "horsh-tabet",
@@ -39,6 +41,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/TWckchEYKzvzYGGh8",
     lat: 33.875421,
     lng: 35.536366,
+    image: "/branches/horsh-tabet.jpg",
   },
   {
     id: "dbaye",
@@ -47,6 +50,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/tRMG1gvVwQov67bu8",
     lat: 33.9460312,
     lng: 35.6006699,
+    image: "/branches/dbaye.jpg",
   },
   {
     id: "mansourieh",
@@ -55,6 +59,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/Ukhuv7swQHE2JHJf6",
     lat: 33.8524864,
     lng: 35.5699343,
+    image: "/branches/mansourieh.jpg",
   },
   {
     id: "jal-el-dib",
@@ -63,6 +68,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/6VKeRjoc45HKcfya9",
     lat: 33.9105636,
     lng: 35.5836163,
+    image: "/branches/jal-el-dib.jpg",
   },
   {
     id: "jnah",
@@ -71,6 +77,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/Uhr4Qznqtzuv27Bi8",
     lat: 33.8711738,
     lng: 35.4856033,
+    image: "/branches/jnah.jpg",
   },
   {
     id: "sin-el-fil",
@@ -87,6 +94,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/rVJZNREX43geHS3VA",
     lat: 33.9334759,
     lng: 35.6198336,
+    image: "/branches/dik-el-mahdi.jpg",
   },
   {
     id: "beit-mery",
@@ -95,6 +103,7 @@ export const BRANCHES: Branch[] = [
     mapUrl: "https://maps.app.goo.gl/JiRUoKjUAHExPdS76",
     lat: 33.8552964,
     lng: 35.6051484,
+    image: "/branches/beit-mery.jpg",
   },
 ];
 
