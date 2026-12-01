@@ -9,7 +9,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BRANCHES } from "@/lib/branches";
 import { TERMS_PATH } from "@/lib/legal/terms";
 import { useCart } from "@/lib/store/cart-context";
@@ -43,6 +43,12 @@ export default function CheckoutForm() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  // State updates land after the next render, so two presses in the same
+  // instant would both see submitting=false. The ref blocks the second at once.
+  const inFlight = useRef(false);
+  // One key per checkout: if the request is repeated (a retry, a double tap that
+  // gets through), the server answers with the same order instead of a new one.
+  const checkoutKey = useRef<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Collection is free, so the total is the subtotal.
@@ -55,7 +61,7 @@ export default function CheckoutForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (submitting) return;
+    if (inFlight.current) return;
 
     const found = validateOrder(customer, { method: METHOD }, METHODS);
     if (!termsAccepted) found.terms = TERMS_NOT_ACCEPTED;
@@ -65,6 +71,8 @@ export default function CheckoutForm() {
       return;
     }
 
+    inFlight.current = true;
+    checkoutKey.current ??= newCheckoutKey();
     setSubmitting(true);
     setSubmitError(null);
 
@@ -78,6 +86,7 @@ export default function CheckoutForm() {
           payment: { method: METHOD },
           termsAccepted,
           hp: honeypot,
+          idempotencyKey: checkoutKey.current,
         }),
       });
 
@@ -86,6 +95,7 @@ export default function CheckoutForm() {
         // Highlight whatever the server rejected (it re-validates every field).
         if (data.fieldErrors) setErrors(data.fieldErrors);
         setSubmitError(data.error ?? "We couldn't place your order. Please try again.");
+        inFlight.current = false;
         setSubmitting(false);
         return;
       }
@@ -96,7 +106,10 @@ export default function CheckoutForm() {
       clear();
       router.push(String(data.url));
     } catch {
+      // The order may have gone through before the connection dropped; trying
+      // again with the same key returns that order rather than a second one.
       setSubmitError("We couldn't reach the server. Please check your connection and try again.");
+      inFlight.current = false;
       setSubmitting(false);
     }
   }
@@ -371,6 +384,13 @@ export default function CheckoutForm() {
       </div>
     </form>
   );
+}
+
+/** A random id for one checkout (crypto.randomUUID needs a secure context, so fall back). */
+function newCheckoutKey(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b: number) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function inputClass(error?: string) {

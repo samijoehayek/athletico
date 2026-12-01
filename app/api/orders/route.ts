@@ -79,7 +79,53 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ ok: false, error: "Malformed request." }, { status: 400 });
   }
+  if (!payload || typeof payload !== "object") {
+    return NextResponse.json({ ok: false, error: "Malformed request." }, { status: 400 });
+  }
 
+  // A double tap, or a browser retrying, sends the same checkout twice. Each
+  // checkout carries a one-time key: a repeat waits for the first request and
+  // gets its answer, instead of placing a second order. Kept per instance, like
+  // the rate limit; the checkout also blocks a second press on its own.
+  const key = idempotencyKey(payload.idempotencyKey);
+  if (key) {
+    const seen = recentCheckouts.get(key);
+    if (seen && Date.now() - seen.at < IDEMPOTENCY_MS) {
+      const first = await seen.result;
+      return NextResponse.json(first.body, { status: first.status });
+    }
+  }
+  const result = placeOrder(payload, ip).then(async (res) => ({
+    status: res.status,
+    body: (await res.json()) as Placed["body"],
+  }));
+  if (key) rememberCheckout(key, result);
+  const { status, body } = await result;
+  // Only a placed order is final; after an error the customer may fix the form
+  // and send the same checkout again.
+  if (key && !body.ok) recentCheckouts.delete(key);
+  return NextResponse.json(body, { status });
+}
+
+type Placed = { status: number; body: { ok: boolean } & Record<string, unknown> };
+
+const IDEMPOTENCY_MS = 10 * 60_000;
+const recentCheckouts = new Map<string, { at: number; result: Promise<Placed> }>();
+
+function idempotencyKey(value: unknown): string | null {
+  return typeof value === "string" && /^[A-Za-z0-9-]{16,64}$/.test(value) ? value : null;
+}
+
+function rememberCheckout(key: string, result: Promise<Placed>) {
+  const now = Date.now();
+  recentCheckouts.set(key, { at: now, result });
+  if (recentCheckouts.size > 500) {
+    for (const [k, v] of recentCheckouts) if (now - v.at >= IDEMPOTENCY_MS) recentCheckouts.delete(k);
+  }
+}
+
+/** Validates, prices and records one order. */
+async function placeOrder(payload: OrderPayload, ip: string): Promise<NextResponse> {
   // Honeypot: a bot fills every field it finds, a human never sees this one.
   // Answer 200 so the bot believes it succeeded and doesn't retry. Logged with
   // its reference, so a real customer caught by it (as happened when browser
