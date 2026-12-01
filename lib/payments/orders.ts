@@ -1,21 +1,21 @@
 // lib/payments/orders.ts
 //
 // Server-only. Loads an order back from the order sheet and shapes the
-// customer-facing view of it. Shared by the order status, retry and simulator
-// routes, so they all agree on what an order looks like.
+// customer-facing view of it, for the order page and its API.
 
 import { callOrderBook } from "../store/order-book";
 import type { PricedLine } from "../store/types";
 import type { PaymentMethodId, PaymentStatus } from "./methods";
-import type { PayableOrder } from "./providers";
 
 /** The order as the order route stored it (the Orders tab's ORDER JSON column). */
-export interface StoredOrder extends PayableOrder {
+export interface StoredOrder {
+  reference: string;
   placedAt: string;
-  customer: PayableOrder["customer"] & { phone: string; playerName?: string };
+  totalUSD: number;
+  customer: { name: string; email: string; phone: string; playerName?: string };
   branchName: string;
   collectionEta: string;
-  payment: PayableOrder["payment"] & { label: string };
+  payment: { method: PaymentMethodId; label: string; simulated?: boolean };
   lines: PricedLine[];
   subtotalUSD: number;
 }

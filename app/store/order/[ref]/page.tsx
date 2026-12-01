@@ -1,9 +1,7 @@
 // app/store/order/[ref]/page.tsx
 //
-// /store/order/ATH-…?t=<token>. The token comes from checkout (and, later, the
-// order emails); without it the page shows nothing about the order. It also
-// carries the payment attempts it checks while it waits (a card attempt `a`, or
-// BOB requests `a` + `s`), and a refused BOB request says why (`why`).
+// /store/order/ATH-…?t=<token>. The token comes from checkout (and the order
+// emails); without it the page shows nothing about the order.
 
 import type { Metadata } from "next";
 import Navbar from "../../../components/Navbar";
@@ -23,21 +21,12 @@ export default async function OrderPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { ref } = await params;
-  const { t, a, s, why } = await searchParams;
-  const str = (v: unknown) => (typeof v === "string" ? v : "");
-  const list = (v: unknown) => (Array.isArray(v) ? v : typeof v === "string" ? [v] : []);
-  const signatures = list(s);
-  const attempts = list(a).map((value, i) => ({ a: value, s: signatures[i] ?? "" }));
+  const { t } = await searchParams;
 
   return (
     <main className="bg-[#F1EAEA] min-h-screen">
       <Navbar mode="dark" />
-      <OrderConfirmation
-        reference={decodeURIComponent(ref)}
-        token={str(t)}
-        attempts={attempts}
-        why={str(why)}
-      />
+      <OrderConfirmation reference={decodeURIComponent(ref)} token={typeof t === "string" ? t : ""} />
       <Footer />
     </main>
   );

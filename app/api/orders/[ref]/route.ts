@@ -1,32 +1,22 @@
 // app/api/orders/[ref]/route.ts
 //
-// GET /api/orders/:ref?t=<token>[&a=…]: the order page polls this for the
-// payment state. The token (lib/payments/token.ts) is required, so a guessed
-// reference reveals nothing. The answer comes from the order sheet, never from
-// the browser, so a customer can't talk their order into "paid".
-//
-// While a payment is open, each check also asks the provider about it, so the
-// order settles even if the bank's or BOB's own notification never arrives:
-//   card  &a=<gateway attempt>      (the attempt id itself names the order)
-//   BOB   &a=<request>&s=<sig>…     (every request the page sent, newest last,
-//                                    each signed by lib/payments/bob.ts)
+// GET /api/orders/:ref?t=<token>: the order page reads the order from here.
+// The token (lib/payments/token.ts) is required, so a guessed reference
+// reveals nothing. The answer comes from the order sheet, never from the
+// browser, so a customer can't talk their order into "paid".
 
 import { NextResponse } from "next/server";
-import { reconcileBobAttempts } from "@/lib/payments/bob";
-import { isBobOrderId } from "@/lib/payments/bob-api";
-import { reconcileCardAttempt, referenceOfAttempt } from "@/lib/payments/card";
 import { loadOrder, publicView } from "@/lib/payments/orders";
-import { isValidAttemptSignature, isValidOrderToken } from "@/lib/payments/token";
+import { isValidOrderToken } from "@/lib/payments/token";
 import { clientIp, createLimiter } from "@/lib/store/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "no-store" };
-/** An open order page checks every 3 s; this leaves room for a few tabs. */
-const perIp = createLimiter({ windowMs: 60_000, max: 120 });
-const perOrder = createLimiter({ windowMs: 60_000, max: 60 });
-const MAX_BOB_REQUESTS = 5;
+/** Room for reloads and a few open tabs, not for scraping. */
+const perIp = createLimiter({ windowMs: 60_000, max: 60 });
+const perOrder = createLimiter({ windowMs: 60_000, max: 30 });
 
 export async function GET(request: Request, { params }: { params: Promise<{ ref: string }> }) {
   const { ref } = await params;
@@ -49,30 +39,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ ref:
     );
   }
 
-  const loaded = result.loaded;
-  const method = loaded.order.payment.method;
-  const open = loaded.status === "PENDING PAYMENT" || loaded.status === "PAYMENT FAILED";
-
-  if (open && method === "bob-wallet") {
-    // Also after a failure, when the customer has sent a new request.
-    const as = searchParams.getAll("a");
-    const ss = searchParams.getAll("s");
-    const attempts = as
-      .map((a, i) => ({ a, s: ss[i] }))
-      .filter(({ a, s }) => isBobOrderId(a) && isValidAttemptSignature(reference, a, s))
-      .slice(-MAX_BOB_REQUESTS)
-      .map(({ a }) => a);
-    if (attempts.length) {
-      const reconciled = await reconcileBobAttempts(reference, attempts, "poll", loaded);
-      if (reconciled.status) loaded.status = reconciled.status;
-    }
-  }
-
-  const cardAttempt = searchParams.get("a");
-  if (loaded.status === "PENDING PAYMENT" && method === "card" && referenceOfAttempt(cardAttempt) === reference) {
-    const reconciled = await reconcileCardAttempt(reference, cardAttempt as string, "poll", loaded);
-    if (reconciled.status) loaded.status = reconciled.status;
-  }
-
-  return NextResponse.json({ ok: true, order: publicView(reference, loaded) }, { headers: NO_STORE });
+  return NextResponse.json({ ok: true, order: publicView(reference, result.loaded) }, { headers: NO_STORE });
 }

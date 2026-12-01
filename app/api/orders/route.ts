@@ -1,7 +1,8 @@
 // app/api/orders/route.ts
 //
-// Creates an order and starts its payment. It exists for four reasons, in order
-// of importance:
+// Creates an order. The store takes cash on collection (Dec 2026), so placing
+// the order is the whole transaction: the customer pays at the branch. It
+// exists for four reasons, in order of importance:
 //
 //   1. Price integrity. The browser sends product IDs and quantities — never
 //      prices. Every total is recomputed here from the catalogue, so a crafted
@@ -12,16 +13,14 @@
 //   4. Abuse control. Honeypot, rate limiting and payload validation live here.
 //
 // There is no database: the order sheet (via lib/store/order-book.ts) is the
-// store of record. The order is written there BEFORE the payment starts, so a
-// payment can never exist for an order the club doesn't have; if the sheet
-// can't be reached, the customer gets an error and nothing is charged.
+// store of record. The customer is told the order is confirmed only once the
+// sheet has it; if the sheet can't be reached, they get an error instead.
 
 import { NextResponse } from "next/server";
 import { getBranch } from "@/lib/branches";
 import { TERMS_VERSION } from "@/lib/legal/terms";
-import { isPaymentMethodId, PAYMENT_METHODS } from "@/lib/payments/methods";
-import { availableMethods, isTestPayment, orderPageUrl, startPayment } from "@/lib/payments/providers";
-import { orderToken } from "@/lib/payments/token";
+import { isPaymentMethodId, PAYMENT_METHODS, type PaymentMethodId } from "@/lib/payments/methods";
+import { orderPageUrl, orderToken } from "@/lib/payments/token";
 import { callOrderBook } from "@/lib/store/order-book";
 import { COLLECTION_ETA, priceCart } from "@/lib/store/pricing";
 import { clientIp, createLimiter } from "@/lib/store/rate-limit";
@@ -32,6 +31,18 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_ITEMS = 40;
+
+/** Every method the store takes, in display order. */
+const METHODS: PaymentMethodId[] = ["cash"];
+
+/**
+ * Orders placed anywhere but the live site (a branch preview, a developer's
+ * machine) are tagged as tests, so they can never be mistaken for a real order
+ * in the sheet and the clean-up can remove them.
+ */
+function isTestDeployment(): boolean {
+  return process.env.VERCEL_ENV !== "production";
+}
 
 // Per instance (lib/store/rate-limit.ts): five orders a minute per connection.
 const rateLimited = createLimiter({ windowMs: 60_000, max: 5 });
@@ -76,11 +87,7 @@ export async function POST(request: Request) {
   if (clean(payload.hp)) {
     const decoy = orderReference();
     console.warn("[orders] honeypot tripped, order discarded", decoy, ip);
-    return NextResponse.json({
-      ok: true,
-      reference: decoy,
-      next: { kind: "await", url: `/store/order/${decoy}` },
-    });
+    return NextResponse.json({ ok: true, reference: decoy, url: `/store/order/${decoy}` });
   }
 
   if (!Array.isArray(payload.items) || payload.items.length === 0) {
@@ -98,9 +105,8 @@ export async function POST(request: Request) {
     playerName: clean(payload.customer?.playerName, 120) || undefined,
   };
   const method = isPaymentMethodId(payload.payment?.method) ? payload.payment.method : undefined;
-  const mobile = method === "bob-wallet" ? clean(payload.payment?.mobile, 40) : undefined;
 
-  const fieldErrors = validateOrder(customer, { method, mobile }, availableMethods());
+  const fieldErrors = validateOrder(customer, { method }, METHODS);
   // Clause 1.2 of the Terms: no order without ticking the acceptance box.
   if (payload.termsAccepted !== true) fieldErrors.terms = TERMS_NOT_ACCEPTED;
   if (hasErrors(fieldErrors)) {
@@ -135,10 +141,8 @@ export async function POST(request: Request) {
     payment: {
       method: paymentMethod,
       label: PAYMENT_METHODS[paymentMethod].sheetLabel,
-      mobile,
-      // Marks orders paid through the simulator or the gateway's test profile,
-      // so they can never be mistaken for real money in the sheet.
-      simulated: isTestPayment(paymentMethod) || undefined,
+      // Tags orders from previews and local machines as tests (see above).
+      simulated: isTestDeployment() || undefined,
     },
     // The version in force when the order was placed (clause 1.2: "We keep an
     // electronic record of your acceptance and of the version accepted").
@@ -146,15 +150,14 @@ export async function POST(request: Request) {
     lines: priced.lines,
     subtotalUSD: priced.subtotalUSD,
     totalUSD,
-    // Every order starts unpaid; only a verified payment moves it to PAID.
+    // Paid at collection: staff mark it PAID in the sheet when the customer pays.
     status: "PENDING PAYMENT",
     unavailable: priced.errors,
   };
 
-  // Record the order BEFORE any payment starts. If the order sheet can't be
-  // reached, stop here: taking a payment for an order the club can't see is
-  // worse than asking the customer to try again. The payload is logged in full
-  // either way, so nothing is lost.
+  // If the order sheet can't be reached, stop here: telling a customer their
+  // order is confirmed when the club can't see it is worse than asking them to
+  // try again. The payload is logged in full either way, so nothing is lost.
   let recorded = await callOrderBook({ action: "createOrder", order });
   // The sheet treats a known reference as a repeat of the same order. A new
   // order that drew an existing reference (rare: about a million are possible
@@ -174,34 +177,18 @@ export async function POST(request: Request) {
       {
         ok: false,
         error:
-          "We couldn't save your order just now, and nothing has been charged. Please try again in a minute.",
+          "We couldn't save your order just now. Please try again in a minute.",
       },
       { status: 503 },
     );
   }
 
-  const started = await startPayment({
+  return NextResponse.json({
+    ok: true,
     reference,
-    totalUSD,
-    customer: { name: customer.name, email: customer.email },
-    payment: { method: paymentMethod, mobile },
+    token: orderToken(reference),
+    url: orderPageUrl(reference),
   });
-  if (!started.ok) {
-    // The order exists (PENDING PAYMENT) but the payment couldn't start. Send
-    // the customer to its page, which offers "try again" and, given a code
-    // (BOB: no wallet on that number, not enough balance), explains why.
-    console.error("[orders] payment did not start", reference, started.error);
-    await callOrderBook({ action: "markFailed", reference, reason: started.error });
-    const why = started.code ? `&why=${encodeURIComponent(started.code)}` : "";
-    return NextResponse.json({
-      ok: true,
-      reference,
-      token: orderToken(reference),
-      next: { kind: "await", url: orderPageUrl(reference) + why },
-    });
-  }
-
-  return NextResponse.json({ ok: true, reference, token: orderToken(reference), next: started.next });
 }
 
 export async function GET() {

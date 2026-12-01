@@ -3,7 +3,8 @@
 // app/components/store/CheckoutForm.tsx
 //
 // Deliberately a single screen rather than a multi-step wizard. At this order
-// value every extra step costs conversion and buys nothing.
+// value every extra step costs conversion and buys nothing. Payment is cash on
+// collection (Dec 2026), so placing the order is the last step.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -19,9 +20,8 @@ import {
   validateOrder,
   type FieldErrors,
 } from "@/lib/store/validate";
-import type { PaymentMethodId, PaymentNextStep } from "@/lib/payments/methods";
+import { PAYMENT_METHODS, type PaymentMethodId } from "@/lib/payments/methods";
 import type { CustomerDetails } from "@/lib/store/types";
-import PaymentMethodPicker from "./PaymentMethodPicker";
 
 const EMPTY: CustomerDetails = {
   name: "",
@@ -30,26 +30,15 @@ const EMPTY: CustomerDetails = {
   branch: "",
 };
 
-/**
- * `methods` is what the server offers right now (decided from the payment
- * credentials configured), `testMode` that no real money can move.
- */
-export default function CheckoutForm({
-  methods,
-  testMode,
-}: {
-  methods: PaymentMethodId[];
-  testMode: boolean;
-}) {
+/** The only way to pay for now; the server checks the same list. */
+const METHODS: PaymentMethodId[] = ["cash"];
+const METHOD: PaymentMethodId = "cash";
+
+export default function CheckoutForm() {
   const router = useRouter();
   const { items, priced, hydrated, clear } = useCart();
 
   const [customer, setCustomer] = useState<CustomerDetails>(EMPTY);
-  // With a single method on offer there's nothing to choose.
-  const [method, setMethod] = useState<PaymentMethodId | undefined>(
-    methods.length === 1 ? methods[0] : undefined,
-  );
-  const [mobile, setMobile] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -64,18 +53,11 @@ export default function CheckoutForm({
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   }
 
-  function chooseMethod(m: PaymentMethodId) {
-    setMethod(m);
-    // Most people pay from the phone they gave as contact; offer it, editable.
-    if (m === "bob-wallet" && !mobile) setMobile(customer.phone);
-    if (errors.method) setErrors((er) => ({ ...er, method: undefined }));
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (submitting) return;
 
-    const found = validateOrder(customer, { method, mobile }, methods);
+    const found = validateOrder(customer, { method: METHOD }, METHODS);
     if (!termsAccepted) found.terms = TERMS_NOT_ACCEPTED;
     setErrors(found);
     if (hasErrors(found)) {
@@ -93,7 +75,7 @@ export default function CheckoutForm({
         body: JSON.stringify({
           items,
           customer,
-          payment: { method, mobile: method === "bob-wallet" ? mobile : undefined },
+          payment: { method: METHOD },
           termsAccepted,
           hp: honeypot,
         }),
@@ -109,13 +91,10 @@ export default function CheckoutForm({
       }
 
       // The order now exists in the club's order sheet, so the bag has done its
-      // job. Payment happens next: on the bank's page (redirect) or in the BOB
-      // app while the order page waits (await). Either way the order page,
-      // which reads the sheet, is where the customer ends up.
+      // job. Its page, which reads the sheet, is the confirmation. `submitting`
+      // stays on, so the button can't send the order twice while it opens.
       clear();
-      const next = data.next as PaymentNextStep;
-      if (next.kind === "redirect") window.location.assign(next.url);
-      else router.push(next.url);
+      router.push(String(data.url));
     } catch {
       setSubmitError("We couldn't reach the server. Please check your connection and try again.");
       setSubmitting(false);
@@ -246,18 +225,32 @@ export default function CheckoutForm({
             </Field>
           </fieldset>
 
-          <PaymentMethodPicker
-            methods={methods}
-            value={method}
-            onChange={chooseMethod}
-            mobile={mobile}
-            onMobileChange={(v) => {
-              setMobile(v);
-              if (errors.mobile) setErrors((er) => ({ ...er, mobile: undefined }));
-            }}
-            errors={{ method: errors.method, mobile: errors.mobile }}
-            testMode={testMode}
-          />
+          <fieldset>
+            <legend className="text-[#0B3E80] font-bold uppercase text-sm tracking-wider mb-4">
+              Payment
+            </legend>
+            <div className="flex items-start gap-4 border-2 border-[#0B3E80] bg-white px-5 py-4">
+              {/* Cash: a note and two coins, in the site's square style. */}
+              <svg width="36" height="24" viewBox="0 0 36 24" fill="none" aria-hidden className="shrink-0 mt-0.5">
+                <rect x="1" y="1" width="34" height="22" stroke="#0B3E80" strokeWidth="2" />
+                <circle cx="18" cy="12" r="5" stroke="#2B87C8" strokeWidth="2" />
+                <path d="M6 6h3M27 18h3" stroke="#0B3E80" strokeWidth="2" />
+              </svg>
+              <div>
+                <p className="text-[#0B3E80] font-bold uppercase text-sm tracking-wide">
+                  {PAYMENT_METHODS[METHOD].label}
+                </p>
+                <p className="font-[family-name:var(--font-outfit)] text-[#0B3E80]/65 text-sm mt-1 leading-relaxed">
+                  {PAYMENT_METHODS[METHOD].blurb} Nothing is paid online.
+                </p>
+              </div>
+            </div>
+            {errors.method && (
+              <p className="text-[#c0392b] text-xs mt-2" role="alert">
+                {errors.method}
+              </p>
+            )}
+          </fieldset>
 
           {/* Honeypot: off-screen, never announced, never filled by a human.
               Its name and label must mean nothing to browser autofill. It used
@@ -363,26 +356,15 @@ export default function CheckoutForm({
             )}
             <button
               type="submit"
-              disabled={submitting || methods.length === 0}
+              disabled={submitting}
               className={`w-full py-4 font-bold uppercase text-sm tracking-[0.14em] transition-colors ${
-                submitting
-                  ? "bg-[#0B3E80]/40 text-white cursor-wait"
-                  : methods.length === 0
-                    ? "bg-[#0B3E80]/20 text-[#0B3E80]/50 cursor-not-allowed"
-                    : "bg-[#0B3E80] text-white hover:bg-[#2B87C8]"
+                submitting ? "bg-[#0B3E80]/40 text-white cursor-wait" : "bg-[#0B3E80] text-white hover:bg-[#2B87C8]"
               }`}
             >
-              {submitting ? "Placing order…" : method === "card" ? "Continue to payment" : "Place order & pay"}
+              {submitting ? "Placing order…" : "Place order"}
             </button>
-            {/* Says what happens next for the chosen method, so the bank page or the
-                BOB notification is expected rather than a surprise. */}
             <p className="text-[#0B3E80]/45 text-xs mt-3 leading-relaxed text-center">
-              {method === "card"
-                ? "You'll pay on Bank of Beirut's secure page, then come back here."
-                : method === "bob-wallet"
-                  ? "You'll approve the payment in your BOB Finance app."
-                  : "Choose a payment method above."}{" "}
-              {COLLECTION_ETA}.
+              You&apos;ll pay {formatUSD(total)} in cash when you collect. {COLLECTION_ETA}.
             </p>
           </div>
         </aside>

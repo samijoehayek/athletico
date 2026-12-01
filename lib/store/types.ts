@@ -145,11 +145,8 @@ export interface CustomerDetails {
 export interface OrderPayload {
   items: CartLineInput[];
   customer: CustomerDetails;
-  /**
-   * How the customer will pay. `mobile` is the BOB Wallet number the payment
-   * request is pushed to (BOB only; it may differ from the contact phone).
-   */
-  payment: { method: PaymentMethodId; mobile?: string };
+  /** How the customer will pay: cash on collection (Dec 2026). */
+  payment: { method: PaymentMethodId };
   /**
    * The customer ticked "I agree to the Terms and Conditions of Sale" (clause
    * 1.2 of the Terms requires it). The server records which version was in

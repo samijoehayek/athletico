@@ -133,7 +133,21 @@ Still open with the club:
       on the back) is still in the code for when it is; it needs a price, sizes,
       a front photo and a flat straight-on photo of the back.
 
-### 3.2 Payments — blocks taking money
+### 3.2 Payments
+
+**On `main` (athletico-lb.com), the store takes cash on collection only (Dec
+2026).** Checkout has no payment step: the order is saved to the sheet as
+PENDING PAYMENT with METHOD "Cash on collection", the order page and email
+confirm it with the amount to bring, and staff set it to PAID when the customer
+pays at the branch. Orders from previews or a local machine are tagged as tests
+(`VERCEL_ENV` isn't `production`); on the live site, name a test order's
+customer "TEST ORDER…" and the sheet's clean-up (`purgeTestOrders`, v7) removes
+it while unpaid. Test checklist: `docs/qa/cash-on-collection-test.md`.
+
+**BOB Wallet and card payments** are built and live on the `payment-gateways`
+branch, at https://test.athletico-lb.com, for the bank's testing. Everything
+below in this section describes that branch; it comes back to `main` once the
+bank's production credentials arrive.
 
 Two methods, each offered at checkout only once its credentials are set
 (`lib/payments/providers.ts`):
@@ -263,7 +277,9 @@ Every order is collected, free, from one of the 10 branches in
 ## 4. Terms and Conditions of Sale
 
 The club's T&C live in `lib/legal/`: `terms.ts` holds the version in force
-(`TERMS_VERSION`). Version 2 (30 Nov 2026, `terms-of-sale-2026-11-30.ts`) is
+(`TERMS_VERSION`). Version 3 (1 Dec 2026, `terms-of-sale-2026-12-01.ts`) is
+version 2 with payment in cash on collection (5.1, 5.3, 5.5, section 6, 9.3,
+14); the `payment-gateways` branch stays on version 2. Version 2 (30 Nov 2026, `terms-of-sale-2026-11-30.ts`) is
 version 1 (`terms-of-sale-2026-11.ts`, the club's Google Doc verbatim) with its
 factual errors about the shop corrected: collection only, no accounts, BOB
 Wallet and card payments confirmed automatically, e-mail only, card refunds to
