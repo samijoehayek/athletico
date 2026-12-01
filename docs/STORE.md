@@ -126,6 +126,19 @@ Still open with the club:
 
 ### 3.2 Payments — blocks taking money
 
+**Where this code runs (Dec 2026).** BOB Wallet and card payments live on the
+`payment-gateways` branch, deployed at **https://test.athletico-lb.com** (a
+domain pinned to the branch; custom domains are outside Vercel's login wall, so
+the bank can open it). `main`, on athletico-lb.com, takes cash on collection
+only until the bank's production credentials arrive. The branch's card
+settings are Vercel Preview variables scoped to `payment-gateways`
+(`MPGS_MERCHANT_ID`, `MPGS_API_PASSWORD`, `MPGS_BASE_URL`, the test merchant,
+and `PAYMENTS_SITE_ORIGIN=https://test.athletico-lb.com`). For the bank's
+webhook to reach it, set the test portal's notification URL to
+`https://test.athletico-lb.com/api/payments/card/webhook` and add its secret as
+`MPGS_WEBHOOK_SECRET` for the same branch. Orders placed there are tagged as
+tests in the shared order sheet.
+
 Two methods, each offered at checkout only once its credentials are set
 (`lib/payments/providers.ts`):
 
