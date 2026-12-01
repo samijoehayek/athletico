@@ -1,9 +1,10 @@
 // lib/store/sizes.ts
 //
 // The supplier's size chart ("SIZES CHART.pdf", Lock, Nov 2026), copied as
-// written. The club orders and labels in the ASIA column, so those are the
-// sizes customers pick; the other columns help them find theirs. Kids' sizes
-// are the child's height in cm, as on the club's order sheet.
+// written. The club orders and labels in the ASIA column ("Asia (default)" in
+// the size guide), so those are the sizes customers pick; the other columns
+// help them find theirs. Kids' sizes are the child's height in cm, as on the
+// club's order sheet. Which sizes each product comes in is in the catalogue.
 
 export interface SizeChartRow {
   asia: string;

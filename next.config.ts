@@ -32,6 +32,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // The kit was split into White Kit and Blue Kit (Dec 2026); the white one is the default.
+      { source: '/store/kit', destination: '/store/white-kit', permanent: true },
       // The page moved from the singular route; keep old links working.
       { source: '/achievement', destination: '/achievements', permanent: true },
     ];

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { bundleWorthUSD, defaultColourwayId, getProduct } from "@/lib/store/catalog";
 import { useCart } from "@/lib/store/cart-context";
-import { COLLECTION_ETA, formatUSD } from "@/lib/store/pricing";
+import { COLLECTION_ETA, formatUSD, sanitiseInitials } from "@/lib/store/pricing";
 import type { Product } from "@/lib/store/types";
 import KitCustomiser, { isBlocked, type PersonalisationValue } from "./KitCustomiser";
 import ProductGallery from "./ProductGallery";
@@ -21,6 +21,9 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [size, setSize] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const [attemptedAdd, setAttemptedAdd] = useState(false);
+  // Package initials (the Winter Package's jacket and bag), free.
+  const initialsSpec = product.bundle?.initials;
+  const [initials, setInitials] = useState<Record<string, string>>({});
   const [personal, setPersonal] = useState<PersonalisationValue>({
     enabled: false,
     name: "",
@@ -77,6 +80,9 @@ export default function ProductDetail({ product }: { product: Product }) {
         personal.enabled && !personalisationEmpty
           ? { name: personal.name, number: personal.number }
           : undefined,
+      initials: Object.values(initials).some(Boolean)
+        ? Object.fromEntries(Object.entries(initials).filter(([, v]) => v))
+        : undefined,
     });
   }
 
@@ -253,6 +259,41 @@ export default function ProductDetail({ product }: { product: Product }) {
                 </p>
               )}
             </div>
+
+            {initialsSpec && (
+              <div className="mt-8 border border-[#0B3E80]/20 bg-white px-5 py-5">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[#0B3E80] font-bold uppercase text-sm tracking-wide">Initials</p>
+                  <span className="bg-[#FFE400] text-[#0B3E80] text-xs font-bold px-2.5 py-1">Included</span>
+                </div>
+                <p className="text-[#0B3E80]/60 text-xs mt-1.5 mb-4">
+                  Optional. Up to {initialsSpec.maxChars} letters on each, at no extra cost.
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  {initialsSpec.items.map((target) => (
+                    <label key={target.slug} className="block">
+                      <span className="block text-[#0B3E80]/60 text-xs uppercase tracking-wider mb-1.5">
+                        {target.label}
+                      </span>
+                      <input
+                        type="text"
+                        value={initials[target.slug] ?? ""}
+                        onChange={(e) =>
+                          setInitials((prev) => ({
+                            ...prev,
+                            [target.slug]: sanitiseInitials(e.target.value, initialsSpec.maxChars),
+                          }))
+                        }
+                        autoComplete="off"
+                        placeholder="ABC"
+                        aria-label={`${target.label} initials`}
+                        className="w-full border border-[#0B3E80]/30 focus:border-[#0B3E80] outline-none px-3 py-2.5 text-[#0B3E80] font-bold uppercase tracking-[0.2em] bg-white"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {product.personalisation && (
               <div className="mt-8">
