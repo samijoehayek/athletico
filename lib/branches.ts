@@ -80,13 +80,15 @@ export const BRANCHES: Branch[] = [
     image: "/branches/jnah.jpg",
   },
   {
-    id: "sin-el-fil",
-    name: "Sin El Fil",
-    phone: "+961 70 202030",
-    mapUrl: "https://maps.app.goo.gl/LUcjuVqpf9RnxCKM7",
-    lat: 33.8776104,
-    lng: 35.5310628,
-    image: "/branches/sin-el-fil.jpg",
+    // Replaced Sin El Fil (Dec 2026). The pin is OpenStreetMap's point for the
+    // school on Main Bchamoun Road; "Get directions" searches Google Maps by name.
+    id: "lycee-national-choueifat",
+    name: "Lycée National Choueifat",
+    phone: "+961 71 434 903",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Lyc%C3%A9e+National+Choueifat",
+    lat: 33.7964,
+    lng: 35.4929,
+    image: "/branches/lycee-national-choueifat.jpg",
   },
   {
     id: "dik-el-mahdi",

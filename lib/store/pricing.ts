@@ -67,6 +67,28 @@ export function priceCart(items: CartLineInput[]): PricedCart {
       }
     }
 
+    // Package initials (free): only on products that offer them, only for the
+    // items that take them, letters only. They print as one line on the order
+    // sheet, e.g. "JACKET AB / BAG CD".
+    let initials: CartLineInput["initials"];
+    const initialsSpec = product.bundle?.initials;
+    if (initialsSpec && item.initials && typeof item.initials === "object") {
+      const kept: Record<string, string> = {};
+      const printed: string[] = [];
+      for (const target of initialsSpec.items) {
+        const raw = (item.initials as Record<string, unknown>)[target.slug];
+        const letters = sanitiseInitials(raw, initialsSpec.maxChars);
+        if (letters) {
+          kept[target.slug] = letters;
+          printed.push(`${target.label.toUpperCase()} ${letters}`);
+        }
+      }
+      if (printed.length > 0) {
+        initials = kept;
+        personalisation = { name: printed.join(" / "), number: "" };
+      }
+    }
+
     const unitPriceUSD = product.priceUSD;
     const lineTotalUSD = (unitPriceUSD + personalisationFeeUSD) * safeQty;
 
@@ -77,6 +99,7 @@ export function priceCart(items: CartLineInput[]): PricedCart {
       colourwayName: colourway?.name,
       qty: safeQty,
       personalisation,
+      initials,
       name: product.name,
       sku: variant.sku,
       image: colourway?.images[0] ?? product.images[0],
@@ -88,6 +111,14 @@ export function priceCart(items: CartLineInput[]): PricedCart {
 
   const subtotalUSD = round2(lines.reduce((sum, l) => sum + l.lineTotalUSD, 0));
   return { lines, subtotalUSD, errors };
+}
+
+/** Initials as printed: A–Z only, upper case, at most `max` letters. */
+export function sanitiseInitials(raw: unknown, max: number): string {
+  return String(raw ?? "")
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "")
+    .slice(0, max);
 }
 
 export function round2(n: number): number {
@@ -104,8 +135,15 @@ export function lineKey(item: {
   size: string;
   colourwayId?: string;
   personalisation?: { name: string; number: string };
+  initials?: Record<string, string>;
 }): string {
   const p = item.personalisation;
   const personal = p && (p.name || p.number) ? `${p.name}#${p.number}` : "";
-  return [item.slug, item.size, item.colourwayId ?? "", personal].join("|");
+  const initials = item.initials
+    ? Object.keys(item.initials)
+        .sort()
+        .map((k) => `${k}=${item.initials![k]}`)
+        .join(",")
+    : "";
+  return [item.slug, item.size, item.colourwayId ?? "", personal, initials].join("|");
 }

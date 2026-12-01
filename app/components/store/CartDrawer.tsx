@@ -129,7 +129,9 @@ export default function CartDrawer() {
                               {line.personalisation.name} {line.personalisation.number}
                               <span className="text-white/40 normal-case tracking-normal">
                                 {" "}
-                                (+{formatUSD(line.personalisationFeeUSD)})
+                                {line.personalisationFeeUSD > 0
+                                  ? `(+${formatUSD(line.personalisationFeeUSD)})`
+                                  : "(included)"}
                               </span>
                             </p>
                           )}

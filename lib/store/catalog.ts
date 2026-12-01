@@ -13,6 +13,7 @@ import type { Category, Product } from "./types";
 
 export const CATEGORIES: { id: Category | "all"; label: string }[] = [
   { id: "all", label: "All" },
+  { id: "kits", label: "Kits" },
   { id: "thermals", label: "Thermals" },
   { id: "bags", label: "Bags" },
   { id: "cheer", label: "Cheer Section" },
@@ -20,12 +21,16 @@ export const CATEGORIES: { id: Category | "all"; label: string }[] = [
   { id: "training", label: "Training" },
   { id: "gadgets", label: "Gadgets" },
   { id: "casuals", label: "Casuals" },
-  { id: "kits", label: "Kits" },
 ];
 
-/** Kids' sizes by height in cm (110–160), then adults' S–3XL: the chart's ASIA column. */
+/**
+ * Kids' sizes by height in cm, then adults' S–3XL: the chart's ASIA column.
+ * Size 110 (EU 4) is made only for the Blue Kit (club, Dec 2026), so everything
+ * else starts at 120.
+ */
 const ADULT = ADULT_SIZES;
-const CLOTHING = [...KIDS_SIZES, ...ADULT_SIZES];
+const CLOTHING = [...KIDS_SIZES.filter((s) => s !== "110"), ...ADULT_SIZES];
+const CLOTHING_FROM_110 = [...KIDS_SIZES, ...ADULT_SIZES];
 const SOCKS = ["KIDS", "ADULT"];
 const ONE_SIZE = ["ONE SIZE"];
 
@@ -53,14 +58,12 @@ const BLACK = "#111111";
 
 /**
  * Name and number on the back of a kit: $5, a name or surname of up to 10
- * letters, and 0–99. Each colour has its own back photo (the club's photo with
+ * letters, and 0–99. Each shirt has its own back photo (the club's photo with
  * the "NAME 10" placeholder taken out), so the preview matches the shirt.
  */
-const KIT_PRINT: Product["personalisation"] = {
-  priceUSD: 5,
-  maxChars: 10,
-  back: { image: img("kit-back-blue"), printColor: "#FFFFFF", printTop: 22.5 },
-};
+function kitPrint(back: NonNullable<Product["personalisation"]>["back"]): Product["personalisation"] {
+  return { priceUSD: 5, maxChars: 10, back };
+}
 
 /** Everything sold on its own. Packages built from these are added below. */
 const RANGE: Product[] = [
@@ -176,7 +179,6 @@ const RANGE: Product[] = [
     priceUSD: 55,
     images: [img("tracksuit")],
     variants: sizes("ATH-TRK", CLOTHING),
-    featured: true,
   },
   {
     slug: "waterproof-training-jacket",
@@ -311,32 +313,28 @@ const RANGE: Product[] = [
   },
 
   // ── Kits ────────────────────────────────────────────────────────────────
-  // The price list's four kits, as two products with two colours each.
+  // The price list's four kits. White and blue are separate products because
+  // their size runs differ (only the blue kit comes in 110); the two goalkeeper
+  // kits share one. The white kit is the new design and the default.
   {
-    slug: "kit",
-    name: "Kit",
+    slug: "white-kit",
+    name: "White Kit",
+    categories: ["kits"],
+    priceUSD: 70,
+    images: [img("kit-white"), img("kit-white-short")],
+    variants: sizes("ATH-KTW", CLOTHING),
+    details: ["Includes shirt, short and socks"],
+    personalisation: kitPrint({ image: img("kit-back-white"), printColor: "#042F85", printTop: 32 }),
+  },
+  {
+    slug: "blue-kit",
+    name: "Blue Kit",
     categories: ["kits"],
     priceUSD: 70,
     images: [img("kit-blue"), img("kit-blue-short")],
-    colourways: [
-      {
-        id: "blue",
-        name: "Blue",
-        hex: BLUE,
-        images: [img("kit-blue"), img("kit-blue-short")],
-        back: { image: img("kit-back-blue"), printColor: "#FFFFFF", printTop: 22.5 },
-      },
-      {
-        id: "white",
-        name: "White",
-        hex: WHITE,
-        images: [img("kit-white"), img("kit-white-short")],
-        back: { image: img("kit-back-white"), printColor: "#042F85", printTop: 32 },
-      },
-    ],
-    variants: sizes("ATH-KIT", CLOTHING),
+    variants: sizes("ATH-KTB", CLOTHING_FROM_110),
     details: ["Includes shirt, short and socks"],
-    personalisation: KIT_PRINT,
+    personalisation: kitPrint({ image: img("kit-back-blue"), printColor: "#FFFFFF", printTop: 22.5 }),
   },
   {
     slug: "goalkeeper-kit",
@@ -362,7 +360,7 @@ const RANGE: Product[] = [
     ],
     variants: sizes("ATH-GKK", CLOTHING),
     details: ["Includes shirt, short and socks"],
-    personalisation: KIT_PRINT,
+    personalisation: kitPrint({ image: img("kit-back-orange"), printColor: "#FFFFFF", printTop: 31.9 }),
   },
 ];
 
@@ -381,6 +379,8 @@ function pack(opts: {
   label: string;
   /** The package's own picture, per colour of the first item when it has colours. */
   image: (colourId?: string) => string;
+  initials?: NonNullable<Product["bundle"]>["initials"];
+  featured?: boolean;
 }): Product {
   const [main, ...rest] = opts.parts.map((s) => RANGE.find((p) => p.slug === s)!);
   const restOut = rest.some((p) => p.variants.every((v) => v.stock === "out"));
@@ -401,24 +401,40 @@ function pack(opts: {
       sku: `${opts.sku}-${v.size.replace(/\s+/g, "")}`,
       stock: restOut ? "out" : v.stock,
     })),
-    bundle: { includes: opts.parts, label: opts.label },
+    bundle: { includes: opts.parts, label: opts.label, initials: opts.initials },
+    featured: opts.featured,
   };
 }
 
 // Price list: "WINTER PACKAGE (windbreaker, backpack, micro fiber towel)". The
-// windbreaker is the waterproof training jacket.
+// windbreaker is the waterproof training jacket. Initials on the jacket and the
+// bag are included in the $90 (club, Dec 2026). It's the season's highlight, so
+// it takes the featured band and leads the Winter Collection.
 const WINTER_PACKAGE = pack({
   slug: "winter-package",
   name: "Winter Package",
   parts: ["waterproof-training-jacket", "back-bag", "microfiber-towel"],
   priceUSD: 90,
   sku: "ATH-WPK",
-  label: "Package",
+  label: "Winter package",
   image: () => img("winter-package"),
+  initials: {
+    maxChars: 3,
+    items: [
+      { slug: "waterproof-training-jacket", label: "Jacket" },
+      { slug: "back-bag", label: "Bag" },
+    ],
+  },
+  featured: true,
 });
 
-/** The store grid: the range, with the Winter Package at the end of its section. */
-export const PRODUCTS: Product[] = RANGE.flatMap((p) => (p.slug === "half-zip" ? [p, WINTER_PACKAGE] : [p]));
+/** The store grid: the range, with the Winter Package first in its section. */
+export const PRODUCTS: Product[] = RANGE.flatMap((p) => (p.slug === "tracksuit" ? [WINTER_PACKAGE, p] : [p]));
+
+/** The kits shown large under the Christmas band, in the club's order. */
+export const OFFICIAL_KITS = ["white-kit", "blue-kit", "goalkeeper-kit"]
+  .map((slug) => RANGE.find((p) => p.slug === slug))
+  .filter((p): p is Product => Boolean(p));
 
 // ── Christmas offers ──────────────────────────────────────────────────────
 // Shown in their own band at the top of the store, not in the grid. Each is

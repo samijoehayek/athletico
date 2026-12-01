@@ -92,7 +92,12 @@ export interface Product {
    * colours and sizes are the first product's (the hoodie); the others are one
    * size. Their prices added up are what the offer is "worth".
    */
-  bundle?: { includes: string[]; label: string };
+  bundle?: {
+    includes: string[];
+    label: string;
+    /** Free initials on some of the items (the Winter Package's jacket and bag). */
+    initials?: { maxChars: number; items: { slug: string; label: string }[] };
+  };
 }
 
 /** What the browser is allowed to send us. Prices are deliberately absent. */
@@ -102,6 +107,8 @@ export interface CartLineInput {
   colourwayId?: string;
   qty: number;
   personalisation?: { name: string; number: string };
+  /** Package initials, by included product slug (e.g. { "back-bag": "AB" }). */
+  initials?: Record<string, string>;
 }
 
 /** A line after the server has re-priced it from the catalogue. */

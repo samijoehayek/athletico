@@ -95,8 +95,9 @@ frame, JPEG q82.
 Still open with the club:
 
 - [x] **Sizes**: from the supplier's size chart (`SIZES CHART.pdf`, Nov 2026),
-      in `lib/store/sizes.ts`. Clothing runs kids 110–160 (height in cm) and
-      adult S–3XL, the chart's ASIA column; socks and sock sleeves are
+      in `lib/store/sizes.ts`. Clothing runs kids 120–160 (height in cm) and
+      adult S–3XL, the chart's ASIA column ("Asia (default)" in the size
+      guide); only the Blue Kit also comes in 110 (Dec 2026). Socks and sock sleeves are
       KIDS/ADULT; the cheer parent T-shirt is adult only; bags, bottle, towel,
       scarf, fanion and cap are ONE SIZE.
 - [x] **27 Nov price list**: prices unchanged. Black thermals dropped (as on the
@@ -104,6 +105,14 @@ Still open with the club:
       Goalkeeper Kit (orange/black) $70 ("includes shirt, short and socks"), and
       the Winter Package $90 (waterproof jacket + back bag + microfiber towel,
       sold as one line like the Christmas offers).
+- [x] **Kits (Dec 2026)**: White Kit (new design, default), Blue Kit and
+      Goalkeeper Kit (orange/black), shown large in the "Wear the badge"
+      section after the Christmas band (`OfficialKits.tsx`, `OFFICIAL_KITS`) and
+      first in the filters. `/store/kit` redirects to the White Kit.
+- [x] **Winter Package**: free initials on the jacket and the bag (up to 3
+      letters each, `bundle.initials`), printed on the sheet as "JACKET AB /
+      BAG CD". It has the featured band (instead of the Tracksuit) and leads
+      the Winter Collection.
 - [x] **Kits: name and number**: $5, up to 10 letters, 0–99, optional. The
       preview uses each colour's back from the club's photo with the "NAME 10"
       placeholder painted out (`kit-back-*.jpg`, `Colourway.back`), printed
