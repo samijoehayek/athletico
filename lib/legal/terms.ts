@@ -13,7 +13,7 @@
 //   4. Keep the old PDF in /public/legal. Orders record the version id they
 //      were placed under, so an earlier version must stay retrievable.
 
-export { TERMS_SECTIONS, TERMS_TITLE } from "./terms-of-sale-2026-11-30";
+export { TERMS_SECTIONS, TERMS_TITLE } from "./terms-of-sale-2026-12-01";
 
 export type TermsBlock =
   | { kind: "clause"; number: string; text: string }
@@ -28,11 +28,11 @@ export interface TermsSection {
 
 export const TERMS_VERSION = {
   /** Stored on every order as the version the customer accepted. */
-  id: "2026-11-30",
-  label: "Version 2",
-  publishedOn: "30 November 2026",
+  id: "2026-12-01",
+  label: "Version 3",
+  publishedOn: "1 December 2026",
   /** Generated from the /terms page by scripts/build-terms-pdf.sh. */
-  pdf: "/legal/athletico-terms-of-sale-2026-11-30.pdf",
+  pdf: "/legal/athletico-terms-of-sale-2026-12-01.pdf",
 } as const;
 
 export const TERMS_PATH = "/terms";
