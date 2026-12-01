@@ -14,7 +14,10 @@
  *
  * Actions (POST body: {"secret": "...", "action": "...", ...}):
  *   createOrder  {order}                      → writes both tabs as PENDING PAYMENT,
- *                                               emails the customer and the club
+ *                                               emails the customer and the club.
+ *                                               A cash-on-collection order (v7) is
+ *                                               confirmed at once: staff mark it PAID
+ *                                               when the customer pays at the branch.
  *   markPaid     {reference, payment}         → PAID; returns firstTime=true only
  *                                               the first time (so emails go once)
  *   markFailed   {reference, reason}          → PAYMENT FAILED, if still pending
@@ -227,7 +230,7 @@ function doPost(e) {
 }
 
 function doGet() {
-  return json_({ ok: true, service: "athletico-order-book", version: 6 });
+  return json_({ ok: true, service: "athletico-order-book", version: 7 });
 }
 
 // ─── Actions ───────────────────────────────────────────────────────────────
@@ -393,7 +396,12 @@ function purgeTestOrders_(dryRun) {
       } catch (err) {
         continue; // Unreadable: leave it for a person.
       }
-      var isTest = (order.payment && order.payment.simulated === true) || /^TEST-/.test(ref);
+      // Also cash orders placed on the live site to test it (customer named
+      // "TEST ORDER…"), while still unpaid: cash can't be tagged by a gateway.
+      var testCash = order.payment && order.payment.method === "cash"
+        && /^TEST ORDER/i.test(String(order.customer && order.customer.name || ""))
+        && values[i][col_(ORDER_HEADERS, "PAYMENT") - 1] !== "PAID";
+      var isTest = (order.payment && order.payment.simulated === true) || /^TEST-/.test(ref) || testCash;
       if (!isTest) continue;
       // Belt and braces: a test order that somehow got paid by real means
       // (its METHOD doesn't say test or simulated) is left for a person.
@@ -462,7 +470,7 @@ function diagnose_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   return {
     ok: true,
-    version: 6,
+    version: 7,
     spreadsheet: { name: ss.getName(), url: ss.getUrl(), timezone: ss.getSpreadsheetTimeZone(), locale: ss.getSpreadsheetLocale() },
     tabs: ss.getSheets().map(function (sh) {
       return {
@@ -527,9 +535,11 @@ function notifyClub_(order) {
       + l.lineTotalUSD.toFixed(2) + "</td></tr>";
   }).join("");
 
+  var cash = isCash_(order);
   var html =
     '<div style="font-family:Helvetica,Arial,sans-serif;max-width:640px;color:#12203a">'
-    + '<div style="background:#0B3E80;color:#fff;padding:20px"><div style="font-size:11px;letter-spacing:2px;opacity:.7">NEW ORDER · PENDING PAYMENT</div>'
+    + '<div style="background:#0B3E80;color:#fff;padding:20px"><div style="font-size:11px;letter-spacing:2px;opacity:.7">'
+    + (cash ? "NEW ORDER · CASH ON COLLECTION" : "NEW ORDER · PENDING PAYMENT") + '</div>'
     + '<div style="font-size:26px;font-weight:bold">' + esc_(order.reference) + "</div></div>"
     + '<table style="width:100%;border-collapse:collapse;margin-top:16px">' + rows + "</table>"
     + '<table style="width:100%;margin-top:12px;font-size:14px">'
@@ -545,22 +555,28 @@ function notifyClub_(order) {
     + '<div style="margin-top:16px;padding:12px;border-left:4px solid #d98324;background:#fafafa">'
     + "<strong>" + esc_(methodLabel_(order.payment)) + "</strong>"
     + (order.payment.reference ? "<br>Reference: <strong>" + esc_(order.payment.reference) + "</strong>" : "")
-    + '<br><span style="color:#d98324">Don\'t prepare this order until the order sheet shows it as PAID.</span>'
+    + (cash
+      ? '<br><span style="color:#d98324">The customer pays $' + order.totalUSD.toFixed(2)
+        + " in cash at collection. Call them to confirm, then prepare the order. Set it to PAID in the sheet when they pay.</span>"
+      : '<br><span style="color:#d98324">Don\'t prepare this order until the order sheet shows it as PAID.</span>')
     + "</div></div>";
 
   MailApp.sendEmail({
     to: to.join(","),
     replyTo: order.customer.email,
-    subject: testTag_(order) + "New order " + order.reference + " — $" + order.totalUSD.toFixed(2) + " (pending payment)",
+    subject: testTag_(order) + "New order " + order.reference + " — $" + order.totalUSD.toFixed(2)
+      + (cash ? " (cash on collection)" : " (pending payment)"),
     htmlBody: html,
     name: "Athletico Store",
   });
 }
 
 /**
- * The "automatic acknowledgement of receipt" of clause 5.2 of the Terms. It
- * says plainly that this is not yet the Order Confirmation (clause 5.3), which
- * only follows once payment is verified.
+ * Paid online: the "automatic acknowledgement of receipt" of clause 5.2 of the
+ * Terms, which says plainly that this is not yet the Order Confirmation; that
+ * only follows once payment is verified. Cash on collection (v7): there is no
+ * payment to wait for, so this is the Order Confirmation, with the amount to
+ * bring and where.
  */
 function notifyCustomer_(order) {
   if (!order.customer.email) return;
@@ -572,25 +588,32 @@ function notifyCustomer_(order) {
       + "</li>";
   }).join("");
 
+  var cash = isCash_(order);
+  var total = "$" + order.totalUSD.toFixed(2);
   var html =
     '<div style="font-family:Helvetica,Arial,sans-serif;max-width:600px;color:#12203a">'
     + '<div style="background:#0B3E80;color:#fff;padding:24px">'
-    + '<div style="font-size:11px;letter-spacing:2px;opacity:.7">ORDER RECEIVED</div>'
+    + '<div style="font-size:11px;letter-spacing:2px;opacity:.7">' + (cash ? "ORDER CONFIRMED" : "ORDER RECEIVED") + "</div>"
     + '<div style="font-size:24px;font-weight:bold">' + esc_(order.reference) + "</div></div>"
     + '<div style="padding:24px 0"><p>Hi ' + esc_(String(order.customer.name).split(" ")[0])
-    + ", we've received your order:</p>"
+    + (cash ? ", your order is confirmed:</p>" : ", we've received your order:</p>")
     + "<ul>" + items + "</ul>"
-    + "<p><strong>Total: $" + order.totalUSD.toFixed(2) + "</strong><br>"
+    + "<p><strong>Total: " + total + "</strong><br>"
     + "Collect from " + esc_(order.branchName) + " · " + esc_(order.collectionEta) + "</p>"
-    + '<p style="padding:12px;background:#FFF3CD;border-left:4px solid #FFE400">'
-    + "This is an acknowledgement of receipt, not yet your order confirmation. "
-    + "We'll confirm your order once your payment has been verified.</p>"
+    + (cash
+      ? '<p style="padding:12px;background:#D4EDDA;border-left:4px solid #0B3E80">'
+        + "Pay <strong>" + total + " in cash</strong> when you collect your order at "
+        + esc_(order.branchName) + ". We'll call you when it's ready. Bring this reference: <strong>"
+        + esc_(order.reference) + "</strong>.</p>"
+      : '<p style="padding:12px;background:#FFF3CD;border-left:4px solid #FFE400">'
+        + "This is an acknowledgement of receipt, not yet your order confirmation. "
+        + "We'll confirm your order once your payment has been verified.</p>")
     + '<p style="color:#666;font-size:13px">Questions? Reply to this email and quote '
     + esc_(order.reference) + ".</p></div></div>";
 
   MailApp.sendEmail({
     to: order.customer.email,
-    subject: testTag_(order) + CONFIG.CLUB_NAME + " — order " + order.reference + " received",
+    subject: testTag_(order) + CONFIG.CLUB_NAME + " — order " + order.reference + (cash ? " confirmed" : " received"),
     htmlBody: html,
     name: "Athletico Store",
   });
@@ -653,6 +676,11 @@ function methodLabel_(payment) {
   var known = { "card": "Card", "bob-wallet": "BOB Wallet", "bob": "BOB Finance" };
   var label = payment.label || known[payment.method] || String(payment.method || "");
   return payment.simulated && label.indexOf("simulated") === -1 ? label + " (simulated)" : label;
+}
+
+/** Cash on collection (v7): confirmed when placed, paid at the branch. */
+function isCash_(order) {
+  return Boolean(order && order.payment && order.payment.method === "cash");
 }
 
 /** Subject prefix for orders paid through the website's test simulator. */
