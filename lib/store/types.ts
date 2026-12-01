@@ -158,4 +158,6 @@ export interface OrderPayload {
   termsAccepted: boolean;
   /** Honeypot — must be empty. Bots fill it, humans never see it. */
   hp?: string;
+  /** One per checkout, so a repeated submit returns the same order (see the order route). */
+  idempotencyKey?: string;
 }
