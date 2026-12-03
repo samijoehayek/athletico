@@ -5,13 +5,14 @@
 // customer reads, downloads and accepts is always the same version.
 //
 // Publishing a new version (when the club sends updated terms):
-//   1. Export the club's Google Doc as plain text and convert it into a new
-//      `terms-of-sale-<yyyy-mm>.ts` data file (same shape as the current one).
+//   1. Keep the club's document in docs/legal/, then convert its text into a
+//      new `terms-of-sale-<yyyy-mm-dd>.ts` data file (same shape as the current
+//      one). The previous data file can go; git keeps it.
 //   2. Point TERMS_SECTIONS / TERMS_TITLE below at the new file and bump
 //      TERMS_VERSION (id, label, date, pdf).
 //   3. Regenerate the PDF:  scripts/build-terms-pdf.sh <running site URL>
-//   4. Keep the old PDF in /public/legal. Orders record the version id they
-//      were placed under, so an earlier version must stay retrievable.
+//   4. Keep the old PDF in /public/legal if real orders were placed under that
+//      version: orders record the version id they were accepted under.
 
 export { TERMS_SECTIONS, TERMS_TITLE } from "./terms-of-sale-2026-12-03";
 

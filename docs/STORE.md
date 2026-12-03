@@ -282,16 +282,9 @@ club's updated text (source: `docs/legal/club-terms-of-sale-2026-12-03.pdf`:
 all sales final, 4 hours to change printing, operation@athleticosc.com) with
 only payment set to cash on collection (5.1, 5.3, 5.5, section 6, 9.3.3–9.3.4,
 14). The `payment-gateways` branch publishes the club's text verbatim, which has
-BOB Finance and card payment. Version 3 (1 Dec 2026, `terms-of-sale-2026-12-01.ts`) is
-version 2 with payment in cash on collection (5.1, 5.3, 5.5, section 6, 9.3,
-14); the `payment-gateways` branch stays on version 2. Version 2 (30 Nov 2026, `terms-of-sale-2026-11-30.ts`) is
-version 1 (`terms-of-sale-2026-11.ts`, the club's Google Doc verbatim) with its
-factual errors about the shop corrected: collection only, no accounts, BOB
-Wallet and card payments confirmed automatically, e-mail only, card refunds to
-the card, the second 9.4 renumbered 9.5, and no reference to a Privacy and
-Cookie Policy (none exists), and the return authorization number sent by
-e-mail (9.2.1). Confirmed by the club: prices include VAT (4.1), the legal name
-is "Athletico Club SC", and the contact in 7 and 16 is right. They feed three
+BOB Finance and card payment. Earlier versions are in git history; only
+version 3's PDF is still published, because cash orders were accepted under it
+(1–3 Dec 2026). Versions 1 and 2 only ever applied to test orders. They feed three
 things that must never disagree:
 
 - `/terms`: the web page (contents with jump links, numbered clauses,
@@ -304,7 +297,7 @@ things that must never disagree:
   the order sheet records (clause 1.2 of the Terms).
 
 To publish a new version, follow the steps at the top of `lib/legal/terms.ts`.
-Keep old PDFs: orders point at the version they were accepted under.
+Keep the PDF of any version real orders were accepted under: orders record it.
 
 ## 5. Editing the catalogue
 
