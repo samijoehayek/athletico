@@ -277,7 +277,12 @@ Every order is collected, free, from one of the 10 branches in
 ## 4. Terms and Conditions of Sale
 
 The club's T&C live in `lib/legal/`: `terms.ts` holds the version in force
-(`TERMS_VERSION`). Version 3 (1 Dec 2026, `terms-of-sale-2026-12-01.ts`) is
+(`TERMS_VERSION`). Version 4 (3 Dec 2026, `terms-of-sale-2026-12-03.ts`) is the
+club's updated text (source: `docs/legal/club-terms-of-sale-2026-12-03.pdf`:
+all sales final, 4 hours to change printing, operation@athleticosc.com) with
+only payment set to cash on collection (5.1, 5.3, 5.5, section 6, 9.3.3–9.3.4,
+14). The `payment-gateways` branch publishes the club's text verbatim, which has
+BOB Finance and card payment. Version 3 (1 Dec 2026, `terms-of-sale-2026-12-01.ts`) is
 version 2 with payment in cash on collection (5.1, 5.3, 5.5, section 6, 9.3,
 14); the `payment-gateways` branch stays on version 2. Version 2 (30 Nov 2026, `terms-of-sale-2026-11-30.ts`) is
 version 1 (`terms-of-sale-2026-11.ts`, the club's Google Doc verbatim) with its
