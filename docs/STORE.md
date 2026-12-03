@@ -276,7 +276,11 @@ Every order is collected, free, from one of the 10 branches in
 ## 4. Terms and Conditions of Sale
 
 The club's T&C live in `lib/legal/`: `terms.ts` holds the version in force
-(`TERMS_VERSION`). Version 2 (30 Nov 2026, `terms-of-sale-2026-11-30.ts`) is
+(`TERMS_VERSION`). On this branch, version 4 (`terms-of-sale-2026-12-03-online.ts`,
+id `2026-12-03-online`) is the club's updated text verbatim (source:
+`docs/legal/club-terms-of-sale-2026-12-03.pdf`), with BOB Finance and card
+payment. `main` publishes the same text with cash on collection (id
+`2026-12-03`). Version 2 (30 Nov 2026, `terms-of-sale-2026-11-30.ts`) is
 version 1 (`terms-of-sale-2026-11.ts`, the club's Google Doc verbatim) with its
 factual errors about the shop corrected: collection only, no accounts, BOB
 Wallet and card payments confirmed automatically, e-mail only, card refunds to
