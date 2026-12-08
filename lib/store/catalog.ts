@@ -57,12 +57,13 @@ const WHITE = "#FFFFFF";
 const BLACK = "#111111";
 
 /**
- * Name and number on the back of a kit: $5, a name or surname of up to 10
- * letters, and 0–99. Each shirt has its own back photo (the club's photo with
- * the "NAME 10" placeholder taken out), so the preview matches the shirt.
+ * Name and number on the back of a kit: included in the kit's $70 (club, Dec
+ * 2026), a name or surname of up to 10 letters, and 0–99. Each shirt has its own
+ * back photo (the club's photo with the "NAME 10" placeholder taken out), so the
+ * preview matches the shirt.
  */
 function kitPrint(back: NonNullable<Product["personalisation"]>["back"]): Product["personalisation"] {
-  return { priceUSD: 5, maxChars: 10, back };
+  return { priceUSD: 0, maxChars: 10, back };
 }
 
 /** Everything sold on its own. Packages built from these are added below. */

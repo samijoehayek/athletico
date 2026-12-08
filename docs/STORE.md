@@ -113,7 +113,8 @@ Still open with the club:
       letters each, `bundle.initials`), printed on the sheet as "JACKET AB /
       BAG CD". It has the featured band (instead of the Tracksuit) and leads
       the Winter Collection.
-- [x] **Kits: name and number**: $5, up to 10 letters, 0–99, optional. The
+- [x] **Kits: name and number**: included in the kit's $70 (Dec 2026; it
+      was $5), up to 10 letters, 0–99, optional. The
       preview uses each colour's back from the club's photo with the "NAME 10"
       placeholder painted out (`kit-back-*.jpg`, `Colourway.back`), printed
       where the placeholder was. Replace them with flat back photos if the

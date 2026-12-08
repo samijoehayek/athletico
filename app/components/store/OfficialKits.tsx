@@ -37,7 +37,9 @@ export default function OfficialKits() {
           </div>
           <p className="lg:col-span-5 text-[#0B3E80]/70 text-sm md:text-base leading-relaxed max-w-md lg:justify-self-end">
             Shirt, short and socks in the club&apos;s colours. Add a name and number on the back
-            for {formatUSD(OFFICIAL_KITS[0].personalisation?.priceUSD ?? 0).replace(".00", "")}.
+            {(OFFICIAL_KITS[0].personalisation?.priceUSD ?? 0) > 0
+              ? ` for ${formatUSD(OFFICIAL_KITS[0].personalisation!.priceUSD).replace(".00", "")}.`
+              : ", included in the price."}
           </p>
         </div>
 
