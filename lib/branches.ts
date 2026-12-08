@@ -101,7 +101,7 @@ export const BRANCHES: Branch[] = [
   },
   {
     id: "beit-mery",
-    name: "Country Lodge - Beit Mery",
+    name: "Deir el Alaa Country Club - Beit Meri",
     phone: "+961 76 779 027",
     mapUrl: "https://maps.app.goo.gl/JiRUoKjUAHExPdS76",
     lat: 33.8552964,
