@@ -380,6 +380,7 @@ function pack(opts: {
   /** The package's own picture, per colour of the first item when it has colours. */
   image: (colourId?: string) => string;
   initials?: NonNullable<Product["bundle"]>["initials"];
+  worthUSD?: number;
   featured?: boolean;
 }): Product {
   const [main, ...rest] = opts.parts.map((s) => RANGE.find((p) => p.slug === s)!);
@@ -401,7 +402,7 @@ function pack(opts: {
       sku: `${opts.sku}-${v.size.replace(/\s+/g, "")}`,
       stock: restOut ? "out" : v.stock,
     })),
-    bundle: { includes: opts.parts, label: opts.label, initials: opts.initials },
+    bundle: { includes: opts.parts, label: opts.label, initials: opts.initials, worthUSD: opts.worthUSD },
     featured: opts.featured,
   };
 }
@@ -425,6 +426,8 @@ const WINTER_PACKAGE = pack({
       { slug: "back-bag", label: "Bag" },
     ],
   },
+  // Shown as worth $105: the three items plus the initials on two of them (club, Dec 2026).
+  worthUSD: 105,
   featured: true,
 });
 
@@ -479,6 +482,7 @@ export function getProduct(slug: string): Product | undefined {
 /** What the items in an offer cost bought one by one. */
 export function bundleWorthUSD(product: Product): number | null {
   if (!product.bundle) return null;
+  if (product.bundle.worthUSD !== undefined) return product.bundle.worthUSD;
   return product.bundle.includes.reduce((sum, s) => sum + (getProduct(s)?.priceUSD ?? 0), 0);
 }
 

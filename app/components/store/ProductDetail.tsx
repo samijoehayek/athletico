@@ -121,7 +121,10 @@ export default function ProductDetail({ product }: { product: Product }) {
               )}
             </p>
             {saving > 0 && (
-              <p className="text-[#0B3E80]/70 text-sm mt-1">You save {formatUSD(saving)} on buying them separately.</p>
+              <p className="text-[#0B3E80]/70 text-sm mt-1">
+                You save {formatUSD(saving)}
+                {product.bundle?.initials ? ", with the initials included." : " on buying them separately."}
+              </p>
             )}
 
             {included.length > 0 && (
