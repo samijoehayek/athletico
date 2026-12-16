@@ -33,6 +33,13 @@ export default function Footer() {
             </Link>
 
             <Link
+              href="/blog"
+              className="text-white text-base sm:text-lg md:text-[20px] uppercase hover:opacity-70 transition-opacity"
+            >
+              Blog
+            </Link>
+
+            <Link
               href="/terms"
               className="text-white text-base sm:text-lg md:text-[20px] uppercase hover:opacity-70 transition-opacity"
             >

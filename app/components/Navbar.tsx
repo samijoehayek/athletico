@@ -26,7 +26,8 @@ export default function Navbar({ mode = "light" }: NavbarProps) {
     if (path.includes("#")) {
       return false;
     }
-    return pathname === path;
+    // Article pages (/blog/<slug>) keep BLOG active.
+    return pathname === path || pathname.startsWith(`${path}/`);
   };
 
   const navLinks = [
@@ -36,6 +37,7 @@ export default function Navbar({ mode = "light" }: NavbarProps) {
     { href: "/olympique-lyonnais", label: "OL" },
     { href: "/achievements", label: "ACHIEVEMENTS" },
     { href: "/alumni", label: "ALUMNI" },
+    { href: "/blog", label: "BLOG" },
   ];
 
   // JOIN US is the one filled chip in the bar — the header's main call to action.
@@ -105,13 +107,13 @@ export default function Navbar({ mode = "light" }: NavbarProps) {
           </button>
 
           {/* Desktop Menu - Right Aligned */}
-          <div className="hidden md:flex items-center gap-6 lg:gap-8">
+          <div className="hidden md:flex items-center gap-3 lg:gap-6 xl:gap-8">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => handleLinkClick(link.href)}
-                className={`${textColor} text-sm lg:text-base uppercase transition-all ${hoverColor} ${
+                className={`${textColor} text-xs lg:text-sm xl:text-base uppercase transition-all ${hoverColor} ${
                   isActive(link.href) ? "font-bold" : "font-normal"
                 }`}
               >
@@ -121,14 +123,14 @@ export default function Navbar({ mode = "light" }: NavbarProps) {
 
             <CartButton
               mode={mode}
-              className={`${textColor} text-sm lg:text-base uppercase transition-all ${hoverColor} ${
+              className={`${textColor} text-xs lg:text-sm xl:text-base uppercase transition-all ${hoverColor} ${
                 pathname?.startsWith("/store") ? "font-bold" : "font-normal"
               }`}
             />
 
             <Link
               href={joinHref}
-              className={`inline-flex items-center px-4 py-2 text-sm font-bold uppercase tracking-wider transition-colors ${joinChip}`}
+              className={`inline-flex items-center px-3 lg:px-4 py-2 text-xs lg:text-sm font-bold uppercase tracking-wider transition-colors ${joinChip}`}
             >
               JOIN US
             </Link>
