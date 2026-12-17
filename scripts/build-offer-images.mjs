@@ -17,7 +17,8 @@ const DIR = path.join(process.cwd(), "public/store/products");
 const W = 1280;
 const H = 1600;
 
-const HOODIES = { white: "hoodie-white-1.jpg", blue: "hoodie-blue.jpg" };
+// Blue only: the white hoodie is off the store (Dec 2026).
+const HOODIES = { blue: "hoodie-blue.jpg" };
 
 // Where each item sits in the frame: { left, top, width, height } boxes the
 // item is fitted into and centred in. Boxes don't overlap.
