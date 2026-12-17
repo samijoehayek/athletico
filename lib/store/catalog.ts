@@ -202,12 +202,9 @@ const RANGE: Product[] = [
     name: "Hoodie",
     categories: ["winter"],
     priceUSD: 35,
-    images: [img("hoodie-white-1"), img("hoodie-white-2")],
-    colourways: [
-      // White: the club's own front and back shots, already on the site.
-      { id: "white", name: "White", hex: WHITE, images: [img("hoodie-white-1"), img("hoodie-white-2")] },
-      { id: "blue", name: "Blue", hex: BLUE, images: [img("hoodie-blue")] },
-    ],
+    images: [img("hoodie-blue")],
+    // Blue only: the white hoodie was taken off the store (club, Dec 2026).
+    colourways: [{ id: "blue", name: "Blue", hex: BLUE, images: [img("hoodie-blue")] }],
     variants: sizes("ATH-HOD", CLOTHING),
   },
   {
