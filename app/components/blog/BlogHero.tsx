@@ -1,7 +1,7 @@
 // app/components/blog/BlogHero.tsx
 //
-// Built like the store's hero: the diagonal off-white/navy split and the
-// image-filled wordmark, with a different photo so the two pages don't repeat.
+// Built like the store's hero (the diagonal off-white/navy split and the big
+// display wordmark), with the word in solid navy rather than filled with a photo.
 
 import Navbar from "../Navbar";
 
@@ -27,20 +27,9 @@ export default function BlogHero() {
             <p className="text-[#0B3E80] font-bold text-base sm:text-lg md:text-2xl uppercase tracking-wide mb-1">
               Athletico
             </p>
-            {/* w-fit sizes the photo to the word rather than the full row, so
-                the letters show the players instead of empty pitch. */}
             <h1
               className="w-fit font-extrabold uppercase leading-[0.85] tracking-tight text-[#0B3E80]"
-              style={{
-                fontSize: "clamp(72px, 16vw, 240px)",
-                backgroundImage: "url('/homepage/footer-main.jpg')",
-                backgroundSize: "cover",
-                backgroundPosition: "center 40%",
-                backgroundClip: "text",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                color: "transparent",
-              }}
+              style={{ fontSize: "clamp(72px, 16vw, 240px)" }}
             >
               Blog
             </h1>
