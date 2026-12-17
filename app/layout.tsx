@@ -6,6 +6,7 @@ import "./globals.css";
 import FloatingWhatsAppButton from "./components/FloatingWhatsAppButton";
 import CartDrawer from "./components/store/CartDrawer";
 import { CartProvider } from "@/lib/store/cart-context";
+import { SITE_URL } from "@/lib/site";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -25,8 +26,7 @@ const qbOne = localFont({
 
 export const metadata: Metadata = {
   // Needed so Open Graph / social share images resolve to absolute URLs.
-  // Set NEXT_PUBLIC_SITE_URL in production to the club's real domain.
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://athleticosc.com"),
+  metadataBase: new URL(SITE_URL),
   title: "Athletico Sports Club",
   description: "Premier sports club and fitness center",
 };

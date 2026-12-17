@@ -6,6 +6,10 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'images.unsplash.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'i.ytimg.com',
+      },
     ],
     // Site graphics such as /brand/arrow.svg go through next/image. Safe here
     // because every SVG is our own file in /public: nothing user-supplied is

@@ -6,6 +6,7 @@ import OurClubSection from "./components/OurClubSection";
 import PartnersSection from "./components/Partners";
 import MyTeamSection from "./components/MyTeam";
 import Footer from "./components/Footer";
+import LatestNews from "./components/blog/LatestNews";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
 
       <OtherActivitiesSection />
       <StatisticsSection />
+      <LatestNews />
       <PartnersSection />
       <MyTeamSection />
       <Footer />

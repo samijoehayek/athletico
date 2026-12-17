@@ -1,6 +1,12 @@
 // lib/site.ts
 //
-// Club-wide contact details shared by every page.
+// Club-wide addresses and contact details shared by every page.
+
+/**
+ * The live site's address, for links that must be absolute: share images,
+ * the sitemap, search engine data. Set NEXT_PUBLIC_SITE_URL in production.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://athleticosc.com").replace(/\/+$/, "");
 
 /** HQ WhatsApp, digits only with country code. */
 export const WHATSAPP_NUMBER = "96170202030";
