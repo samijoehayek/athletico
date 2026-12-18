@@ -313,7 +313,9 @@ function AchievementsSection() {
 
 // ==================== TITLES WON ====================
 function TitlesWon() {
-  const [count, setCount] = useState(0);
+  // Starts at the real number so the page's HTML carries it; hidden until in
+  // view, then counts up from 0.
+  const [count, setCount] = useState(TITLES_WON);
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true });
 
