@@ -5,20 +5,18 @@
 // the blog sorts by date.
 
 import type { Post } from "@/lib/blog/types";
-import moreThanFootball from "./more-than-football";
-import restAndRecovery from "./rest-and-recovery";
+import athleticoImpactLebanonFoundation from "./athletico-impact-lebanon-foundation";
+import athleticoOlympiqueLyonnaisPartnership from "./athletico-olympique-lyonnais-partnership";
+import athleticoScSponsorsPartners from "./athletico-sc-sponsors-partners";
+import athleticoScStory20Years from "./athletico-sc-story-20-years";
+import howToChooseFootballAcademyLebanon from "./how-to-choose-football-academy-lebanon";
 import sampleArticle from "./sample-article";
-import supportingFromTheSideline from "./supporting-from-the-sideline";
-import warmUpThatHalvesInjuries from "./warm-up-that-halves-injuries";
-import whatToPackForTraining from "./what-to-pack-for-training";
-import yourFirstTournament from "./your-first-tournament";
 
 export const POSTS: Post[] = [
-  warmUpThatHalvesInjuries,
-  restAndRecovery,
-  moreThanFootball,
-  yourFirstTournament,
-  supportingFromTheSideline,
-  whatToPackForTraining,
+  athleticoScStory20Years,
+  howToChooseFootballAcademyLebanon,
+  athleticoOlympiqueLyonnaisPartnership,
+  athleticoImpactLebanonFoundation,
+  athleticoScSponsorsPartners,
   sampleArticle,
 ];
