@@ -111,6 +111,7 @@ Optional fields:
 | `featured: true` | Puts the article at the top of `/blog`. The newest featured article wins; with none, the newest article is featured. Remove the flag from an old article to stop featuring it. |
 | `draft: true` | Shown on previews and local machines, never on the live site. |
 | `updated: "2026-12-20"` | Set when a published article is corrected. Tells Google it changed (sitemap and search data). |
+| `keywords: ["football academy Lebanon", …]` | The searches the article is written for. Given to search engines with the article. |
 
 **Categories:** `"academy"`, `"tournaments"`, `"club-news"`,
 `"olympique-lyonnais"`. They are fixed in `lib/blog/categories.ts`.
@@ -200,6 +201,39 @@ Anything else prints as typed.
 { type: "video", provider: "youtube", id: "yb9A3cTLRvY", title: "Athletico SC featured on OLTV" },
 { type: "video", provider: "instagram", id: "DcePPf1DaCv", title: "This week's training schedules" },
 ```
+
+**FAQ**: the questions and answers at the end of an article, under a
+"Frequently asked questions" heading. They are also given to Google and AI
+search (ChatGPT, Gemini, Perplexity) as FAQ data, next to the article's own
+data. Answers accept **bold** and links.
+```ts
+{
+  type: "faq",
+  items: [
+    { question: "When was Athletico SC founded?", answer: "In 2006, by parents, for their children." },
+    { question: "How many players does Athletico SC have?", answer: "More than 2,300 boys and girls, from age 4." },
+  ],
+},
+```
+
+---
+
+## Writing for Google and AI search
+
+The club's posts follow these rules (from the club's SEO brief):
+
+- **Answer first.** The article and each section open with a short, direct
+  answer. AI tools quote single paragraphs, so each one makes sense alone.
+- **Headings are the questions people ask**, e.g. "How did Athletico SC start?".
+- **Full names every time**: Athletico Sports Club (Athletico SC), Olympique
+  Lyonnais (OL), Asian Football Confederation (AFC).
+- **Concrete numbers and dates** (2006, 2011, 2,300+, 450+), the same as the
+  rest of the website.
+- **A short FAQ at the end** (the FAQ block).
+- **Links** to official sources (OL, AFC) and to the club's other articles,
+  e.g. `[our partnership with Olympique Lyonnais](/blog/athletico-olympique-lyonnais-partnership)`.
+- The `summary` is the meta description: about 150 characters, with the
+  main search words.
 
 ---
 

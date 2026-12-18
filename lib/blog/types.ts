@@ -36,7 +36,12 @@ export type Block =
   /** Key figures, e.g. { value: "120", label: "players at the camp" }. Two to four read best. */
   | { type: "stats"; items: { value: string; label: string }[] }
   /** The id is the part of the link after watch?v= (YouTube) or /p/ or /reel/ (Instagram). */
-  | { type: "video"; provider: "youtube" | "instagram"; id: string; title: string };
+  | { type: "video"; provider: "youtube" | "instagram"; id: string; title: string }
+  /**
+   * Questions and answers, under a "Frequently asked questions" heading. Also
+   * given to Google and AI search as FAQ data. Answers accept **bold** and links.
+   */
+  | { type: "faq"; items: { question: string; answer: string }[] };
 
 export interface Post {
   /** The article's address: /blog/<slug>. Lowercase words joined by hyphens. */
@@ -49,6 +54,8 @@ export interface Post {
   /** Set when an article is corrected after publication, YYYY-MM-DD. */
   updated?: string;
   category: CategoryId;
+  /** The searches the article is written for, e.g. "football academy Lebanon". */
+  keywords?: string[];
   /** Shown under the title. Defaults to the club. */
   author?: string;
   cover: Photo;

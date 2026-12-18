@@ -78,6 +78,8 @@ function blockText(block: Block): string {
     case "image":
     case "gallery":
       return block.caption ?? "";
+    case "faq":
+      return block.items.map((q) => `${q.question} ${q.answer}`).join(" ");
     default:
       return "";
   }

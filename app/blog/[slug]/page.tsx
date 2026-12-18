@@ -13,6 +13,7 @@ import ShareButtons from "../../components/blog/ShareButtons";
 import ArticleNav from "../../components/blog/ArticleNav";
 import RelatedPosts from "../../components/blog/RelatedPosts";
 import { categoryLabel } from "@/lib/blog/categories";
+import { plainText } from "@/lib/blog/inline";
 import { getAdjacent, getPost, getPosts, getRelated, readingMinutes, toSummary } from "@/lib/blog/posts";
 import type { Photo } from "@/lib/blog/types";
 import { SITE_URL } from "@/lib/site";
@@ -56,6 +57,7 @@ export async function generateMetadata({
   return {
     title: `${post.title} — Athletico Blog`,
     description: post.summary,
+    keywords: post.keywords,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
       type: "article",
@@ -86,10 +88,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const { newer, older } = getAdjacent(slug);
   const related = getRelated(slug, 3).map(toSummary);
 
-  // Article structured data, so Google can show the photo and date in results.
+  // Structured data for Google and AI search: the article itself (so results
+  // can show the photo and date) and, when it has one, its FAQ.
   const club = { "@type": "Organization", name: CLUB, url: SITE_URL };
-  const jsonLd = {
-    "@context": "https://schema.org",
+  const article = {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.summary,
@@ -99,7 +101,20 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     author: post.author ? { "@type": "Person", name: post.author } : club,
     publisher: { ...club, logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/logo.png` } },
     mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}${path}` },
+    articleSection: categoryLabel(post.category),
+    inLanguage: "en",
+    ...(post.keywords && { keywords: post.keywords.join(", ") }),
   };
+  const questions = post.body.flatMap((block) => (block.type === "faq" ? block.items : []));
+  const faq = questions.length > 0 && {
+    "@type": "FAQPage",
+    mainEntity: questions.map((q) => ({
+      "@type": "Question",
+      name: q.question,
+      acceptedAnswer: { "@type": "Answer", text: plainText(q.answer) },
+    })),
+  };
+  const jsonLd = { "@context": "https://schema.org", "@graph": faq ? [article, faq] : [article] };
 
   return (
     <main className="bg-[#F1EAEA] min-h-screen">

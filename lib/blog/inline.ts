@@ -10,6 +10,13 @@ export type Inline =
 
 const MARK = /\*\*(.+?)\*\*|\[([^\]]+)\]\(((?:https?:\/\/|\/|mailto:|tel:)[^)\s]+)\)/g;
 
+/** The text without its marks: for search data, where marks would show as is. */
+export function plainText(source: string): string {
+  return parseInline(source)
+    .map((part) => part.text)
+    .join("");
+}
+
 export function parseInline(source: string): Inline[] {
   const parts: Inline[] = [];
   let last = 0;

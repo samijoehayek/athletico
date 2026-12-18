@@ -130,6 +130,25 @@ function ArticleBlock({ block }: { block: Block }) {
         </div>
       );
 
+    case "faq":
+      return (
+        <section className="max-w-2xl mt-12 md:mt-16 first:mt-0">
+          <h2 className="mb-6 text-[#0B3E80] font-extrabold uppercase text-2xl md:text-3xl leading-[0.95] hyphens-auto break-words">
+            Frequently asked questions
+          </h2>
+          <dl className="divide-y divide-[#0B3E80]/15 border-y border-[#0B3E80]/15">
+            {block.items.map((item, j) => (
+              <div key={j} className="py-5">
+                <dt className="font-semibold text-[#0B3E80] leading-snug">{item.question}</dt>
+                <dd className="font-[family-name:var(--font-outfit)] mt-2 text-[#0B3E80]/80 leading-relaxed">
+                  <InlineText text={item.answer} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      );
+
     default: {
       // A block type added to lib/blog/types.ts without a case here fails the build.
       const unhandled: never = block;
