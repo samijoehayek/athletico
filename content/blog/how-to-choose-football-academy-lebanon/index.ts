@@ -11,13 +11,14 @@ const post: Post = {
   title: "How to Choose the Right Football Academy for Your Child in Lebanon",
   summary: "Coaches, safety, pitches, pathway and values: a parent's checklist for choosing a football academy in Lebanon, and how Athletico SC answers it.",
   date: "2026-12-18",
+  updated: "2026-12-19",
   category: "academy",
   keywords: ["best football academy Lebanon", "football academy for kids Beirut", "football training Metn", "choose football academy"],
   cover: { src: cover, alt: "Young Athletico SC players celebrating together on the pitch" },
   body: [
     { type: "paragraph", text: "**The right football academy for your child is one with qualified coaches, safe facilities, a clear development method, real chances to compete, and values you share.** Here is a simple checklist any parent in Lebanon can use, and how Athletico SC answers each point." },
     { type: "heading", text: "1. Who are the coaches?" },
-    { type: "paragraph", text: "Ask how many coaches there are, what their background is, and whether they keep learning. Athletico SC has 80+ coaches, mostly ex-players with coaching diplomas. They follow one unified methodology across every branch and meet every month at an all-coaches workshop led by the technical director." },
+    { type: "paragraph", text: "Ask how many coaches there are, what their background is, and whether they keep learning. Athletico SC has 90+ coaches, mostly ex-players with coaching diplomas. They follow one unified methodology across every branch and meet every month at an all-coaches workshop led by the technical director." },
     { type: "heading", text: "2. Is it safe?" },
     { type: "paragraph", text: "Look at the pitches, the equipment and medical support. Athletico SC trains on FIFA-approved artificial grass, uses cushioned goalposts for young players, and has a team of physiotherapists focused on injury prevention and recovery." },
     {
@@ -35,7 +36,7 @@ const post: Post = {
     { type: "heading", text: "5. Is there a pathway for talented players?" },
     { type: "paragraph", text: "Ask what happened to past players. Athletico SC has produced 50+ national team call-ups and 20+ professional players, and its senior team, built on homegrown players, plays in Division 3." },
     { type: "heading", text: "6. Do the values match your family's?" },
-    { type: "paragraph", text: "Athletico SC is independent, with no political or religious affiliation. Its values are Sportsmanship, Discipline, Professionalism, Teamwork, Integrity and Community. Through the [Athletico Foundation](/blog/athletico-impact-lebanon-foundation), 450+ players receive financial aid, so money never stops a child from playing." },
+    { type: "paragraph", text: "Athletico SC is independent, with no political or religious affiliation. Its values are Sportsmanship, Discipline, Professionalism, Teamwork, Integrity and Community. Through the [Athletico Foundation](/blog/athletico-impact-lebanon-foundation), 350+ players receive financial aid, so money never stops a child from playing." },
     {
       type: "faq",
       items: [
@@ -53,7 +54,7 @@ const post: Post = {
         },
         {
           question: "Can Athletico SC help if fees are difficult?",
-          answer: "Yes. The [Athletico Foundation](/blog/athletico-impact-lebanon-foundation) supports 450+ players with financial aid.",
+          answer: "Yes. The [Athletico Foundation](/blog/athletico-impact-lebanon-foundation) supports 350+ players with financial aid.",
         },
       ],
     },

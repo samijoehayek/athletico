@@ -13,8 +13,8 @@ interface Stat {
 export default function StatisticsSection() {
   const stats: Stat[] = [
     { value: 10, label: "Branches", subLabel: "Across Lebanon" },
-    { value: 2300, label: "Players", subLabel: "450+ Financial Aids", suffix: "+" },
-    { value: 80, label: "Coaches", subLabel: "FIFA Certified", suffix: "+" },
+    { value: 2300, label: "Players", subLabel: "350+ Financial Aids", suffix: "+" },
+    { value: 90, label: "Coaches", subLabel: "FIFA Certified", suffix: "+" },
   ];
 
   return (

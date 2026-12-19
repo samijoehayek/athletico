@@ -227,7 +227,7 @@ The club's posts follow these rules (from the club's SEO brief):
 - **Headings are the questions people ask**, e.g. "How did Athletico SC start?".
 - **Full names every time**: Athletico Sports Club (Athletico SC), Olympique
   Lyonnais (OL), Asian Football Confederation (AFC).
-- **Concrete numbers and dates** (2006, 2011, 2,300+, 450+), the same as the
+- **Concrete numbers and dates** (2006, 2011, 2,300+, 350+), the same as the
   rest of the website.
 - **A short FAQ at the end** (the FAQ block).
 - **Links** to official sources (OL, AFC) and to the club's other articles,

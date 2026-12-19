@@ -11,12 +11,13 @@ const post: Post = {
   title: "20 Years of Raising Champions: The Story of Athletico SC",
   summary: "Founded in 2006 by parents, Athletico SC is a Lebanese football academy with 2,300+ players. Discover 20 years of raising champions.",
   date: "2026-12-18",
+  updated: "2026-12-19",
   category: "club-news",
   keywords: ["Athletico SC", "football academy Lebanon", "Athletico history", "kids football Beirut"],
   cover: { src: cover, alt: "Athletico SC players in their blue and white kits, together for a team photo" },
   featured: true,
   body: [
-    { type: "paragraph", text: "**Athletico Sports Club (Athletico SC) is an independent Lebanese football academy founded in 2006 by parents, for their children.** Twenty years later, Athletico SC trains more than 2,300 boys and girls from age 4, with 80+ coaches, 10 branches and its own Sports City in Dbayeh." },
+    { type: "paragraph", text: "**Athletico Sports Club (Athletico SC) is an independent Lebanese football academy founded in 2006 by parents, for their children.** Twenty years later, Athletico SC trains more than 2,300 boys and girls from age 4, with 90+ coaches, 10 branches and its own Sports City in Dbayeh." },
     { type: "heading", text: "How did Athletico SC start?" },
     { type: "paragraph", text: "Athletico SC started in 2006 as a club built by parents who wanted a serious, safe place for their own kids to play football. That family spirit still guides every decision: every player is treated like one of our own children." },
     {
@@ -29,7 +30,7 @@ const post: Post = {
       type: "list",
       items: [
         "2,300+ players, boys and girls, from age 4",
-        "80+ coaches working under one unified methodology",
+        "90+ coaches working under one unified methodology",
         "[10 branches across Metn and Beirut](/contact#branches), plus school programs at Champville and Lycée National Choueifat",
         "Athletico Sports City in Dbayeh: an 11-a-side pitch, padel, tennis, basketball, gym, spa and cafeteria",
         "An [official partnership with Olympique Lyonnais](/blog/athletico-olympique-lyonnais-partnership) since 2011",
