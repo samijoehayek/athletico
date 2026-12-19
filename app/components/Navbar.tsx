@@ -21,19 +21,13 @@ export default function Navbar({ mode = "light" }: NavbarProps) {
   const mobileMenuBg = mode === "dark" ? "bg-white/95" : "bg-[#0B3E80]/95";
   const mobileOverlayBg = mode === "dark" ? "bg-white/50" : "bg-black/50";
 
-  const isActive = (path: string) => {
-    // Handle hash links
-    if (path.includes("#")) {
-      return false;
-    }
-    // Article pages (/blog/<slug>) keep BLOG active.
-    return pathname === path || pathname.startsWith(`${path}/`);
-  };
+  // Article pages (/blog/<slug>) keep BLOG active.
+  const isActive = (path: string) =>
+    pathname === path || pathname.startsWith(`${path}/`);
 
   const navLinks = [
     { href: "/inside-athletico", label: "INSIDE ATHLETICO" },
     { href: "/team", label: "THE CLUB" },
-    // { href: "/camps", label: "CAMPS & TRIPS" },
     { href: "/olympique-lyonnais", label: "OL" },
     { href: "/achievements", label: "ACHIEVEMENTS" },
     { href: "/alumni", label: "ALUMNI" },
@@ -46,25 +40,6 @@ export default function Navbar({ mode = "light" }: NavbarProps) {
     mode === "dark"
       ? "bg-[#0B3E80] text-white hover:bg-[#2B87C8]"
       : "bg-[#FFE400] text-[#0B3E80] hover:bg-white";
-
-  const handleLinkClick = (href: string) => {
-    setIsOpen(false);
-
-    // Handle same-page hash navigation
-    if (href.startsWith("/#") && pathname === "/") {
-      const elementId = href.replace("/#", "");
-      const element = document.getElementById(elementId);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-    } else if (href.includes("#") && pathname === href.split("#")[0]) {
-      const elementId = href.split("#")[1];
-      const element = document.getElementById(elementId);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-  };
 
   return (
     <>
@@ -112,7 +87,7 @@ export default function Navbar({ mode = "light" }: NavbarProps) {
               <Link
                 key={link.href}
                 href={link.href}
-                onClick={() => handleLinkClick(link.href)}
+                onClick={() => setIsOpen(false)}
                 className={`${textColor} text-xs lg:text-sm xl:text-base uppercase transition-all ${hoverColor} ${
                   isActive(link.href) ? "font-bold" : "font-normal"
                 }`}
@@ -183,7 +158,7 @@ export default function Navbar({ mode = "light" }: NavbarProps) {
               className={`${textColor} text-base uppercase transition-colors ${hoverColor} px-4 py-3 rounded-lg hover:bg-gray-500/10 ${
                 isActive(link.href) ? "font-bold bg-gray-500/10" : "font-normal"
               }`}
-              onClick={() => handleLinkClick(link.href)}
+              onClick={() => setIsOpen(false)}
             >
               {link.label}
             </Link>

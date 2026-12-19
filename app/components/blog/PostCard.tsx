@@ -12,11 +12,9 @@ import type { PostSummary } from "@/lib/blog/types";
 
 export default function PostCard({
   post,
-  priority = false,
   sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
 }: {
   post: PostSummary;
-  priority?: boolean;
   /** How wide the card is at each screen size, so phones download a small photo. */
   sizes?: string;
 }) {
@@ -28,7 +26,6 @@ export default function PostCard({
           alt={post.cover.alt}
           fill
           sizes={sizes}
-          priority={priority}
           placeholder="blur"
           className="object-cover transition-transform duration-700 group-hover:scale-105"
         />

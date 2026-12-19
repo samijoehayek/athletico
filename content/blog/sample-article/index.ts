@@ -52,7 +52,7 @@ const post: Post = {
       items: [
         { value: "10", label: "branches across Lebanon" },
         { value: "2300+", label: "players" },
-        { value: "80+", label: "FIFA-certified coaches" },
+        { value: "90+", label: "FIFA-certified coaches" },
       ],
     },
     {

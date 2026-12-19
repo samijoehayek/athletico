@@ -7,7 +7,7 @@ import Image from "next/image";
 export default function FoundationSection() {
   const paragraphs = [
     "Athletico was created by parents, for kids. The Foundation exists to protect that idea.",
-    "We support more than 450 players every year through financial aid, ensuring full support for many families in need. Every case is handled personally, with dignity and respect.",
+    "We support more than 350 players every year through financial aid, ensuring full support for many families in need. Every case is handled personally, with dignity and respect.",
     "Because a child's place on the pitch should depend on their effort and attitude, never on their family's circumstances.",
     "Football is what brings us together. But what happens around the game matters just as much: the confidence, the friendships, the discipline, the joy in weeks that are not always easy.",
     "Athletico is independent and open to all children, whatever their background, whatever their level.",

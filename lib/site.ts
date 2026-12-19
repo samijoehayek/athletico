@@ -12,12 +12,12 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://athletico-lb.com").replace(/\/+$/, "");
 
 /** HQ WhatsApp, digits only with country code. */
-export const WHATSAPP_NUMBER = "96170202030";
+const WHATSAPP_NUMBER = "96170202030";
 
 /** Padel and SPA bookings at Athletico Sports City, digits only with country code. */
 export const PADEL_SPA_WHATSAPP_NUMBER = "96176186647";
 
-export const DEFAULT_WHATSAPP_MESSAGE = "Hello! I would like to get more information.";
+const DEFAULT_WHATSAPP_MESSAGE = "Hello! I would like to get more information.";
 
 export function whatsappLink(
   message: string = DEFAULT_WHATSAPP_MESSAGE,

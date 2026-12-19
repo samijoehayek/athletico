@@ -8,20 +8,21 @@ import sportsCity from "@/public/branches/dbaye.jpg";
 const post: Post = {
   slug: "athletico-sc-sponsors-partners",
   title: "The Partners Behind Athletico SC",
-  summary: "Toters, Go Greece, Commercial Insurance & Comin, BOB Finance and more: meet the partners who back youth football with Athletico SC in Lebanon.",
+  summary: "Toters, Go Greece, Commercial Insurance, BOB Finance and more: meet the partners who back youth football with Athletico SC in Lebanon.",
   date: "2026-12-18",
+  updated: "2026-12-19",
   category: "club-news",
   keywords: ["Athletico sponsors", "sports sponsorship Lebanon", "Toters football", "sponsor youth football Lebanon"],
   cover: { src: cover, alt: "An Athletico SC player in the club's blue kit, running with the ball" },
   body: [
-    { type: "paragraph", text: "**Athletico SC is supported by partners who believe in Lebanese youth: Toters (main sponsor, front of shirt), Go Greece (back of shirt), Commercial Insurance & Comin (official sponsor), alongside BOB Finance, Promomedia and others.** Their support helps 2,300+ young players train, compete and travel." },
+    { type: "paragraph", text: "**Athletico SC is supported by partners who believe in Lebanese youth: Toters (main sponsor, front of shirt), Go Greece (back of shirt), Commercial Insurance (official sponsor), alongside BOB Finance, Promomedia and others.** Their support helps 2,300+ young players train, compete and travel." },
     { type: "heading", text: "Who sponsors Athletico SC?" },
     {
       type: "list",
       items: [
         "**Toters**: main sponsor, on the front of the Athletico SC shirt",
         "**Go Greece**: on the back of the shirt",
-        "**Commercial Insurance & Comin**: official sponsor, supporting player safety and peace of mind",
+        "**Commercial Insurance**: official sponsor, supporting player safety and peace of mind",
         "**BOB Finance, Promomedia** and other partners who support the club's facilities, media and community",
       ],
     },
@@ -47,7 +48,7 @@ const post: Post = {
         },
         {
           question: "Who is Athletico SC's official insurance partner?",
-          answer: "Commercial Insurance & Comin.",
+          answer: "Commercial Insurance.",
         },
         {
           question: "Can my company sponsor Athletico SC?",

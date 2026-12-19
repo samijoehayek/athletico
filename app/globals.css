@@ -1,14 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  --font-weight-light: 300;
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-  --font-weight-extrabold: 800;
-  --font-weight-black: 900;
-
   /* Athletico brand palette */
   --color-brand-white: #f1eaea;
   --color-brand-yellow: #ffe400;

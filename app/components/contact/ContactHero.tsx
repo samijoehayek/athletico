@@ -1,4 +1,4 @@
-// app/contact/components/ContactHero.tsx
+// app/components/contact/ContactHero.tsx
 
 import { whatsappLink } from "@/lib/site";
 

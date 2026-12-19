@@ -3,7 +3,7 @@
 // The two inline marks article text accepts: **bold** and [a link](url).
 // Anything else is plain text, so a stray asterisk or bracket prints as is.
 
-export type Inline =
+type Inline =
   | { kind: "text"; text: string }
   | { kind: "bold"; text: string }
   | { kind: "link"; text: string; href: string };

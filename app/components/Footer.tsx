@@ -8,8 +8,8 @@ export default function Footer() {
   const repeatedSlogan = slogan.repeat(10);
 
   return (
-    <footer className="w-full bg-[#0B3E80] flex flex-col font-outfit">
-      {/* PART 2: Main Footer Content */}
+    <footer className="w-full bg-[#0B3E80] flex flex-col">
+      {/* Main Footer Content */}
       <div className="flex flex-col flex-grow">
         {/* Athletico Title and Branches */}
         <div className="px-4 sm:px-6 lg:px-16 xl:px-24 py-10 md:py-14 lg:py-16">
@@ -49,7 +49,7 @@ export default function Footer() {
 
         </div>
 
-        {/* PART 3: Infinite Scrolling Slogan Banner */}
+        {/* Infinite Scrolling Slogan Banner */}
         <div className="overflow-hidden bg-[#0B3E80] py-4 sm:py-6 md:py-8">
           <motion.div
             className="flex whitespace-nowrap"
@@ -69,9 +69,9 @@ export default function Footer() {
           </motion.div>
         </div>
 
-        {/* PART 4: Copyright and Social Media */}
+        {/* Copyright and Social Media */}
         <div className="px-4 sm:px-6 lg:px-16 xl:px-24 py-6 md:py-8 relative flex flex-col md:flex-row md:items-center gap-4">
-          {/* Copyright – stays in the same position */}
+          {/* Copyright */}
           <div className="flex items-center gap-3 text-white text-xs sm:text-sm">
             <p className="opacity-70">
               © 2025 Developed by dot.jo, all rights reserved.
