@@ -239,9 +239,10 @@ The club's posts follow these rules (from the club's SEO brief):
 
 ## 6. Checking before publishing
 
-1. `npx tsc --noEmit -p .` catches a missing field or a misspelt block
-   in seconds; `npm run dev` shows the article at
-   `http://localhost:3000/blog/<slug>`, drafts included.
+1. `npm run dev` shows the article at `http://localhost:3000/blog/<slug>`,
+   drafts included. `npx tsc --noEmit -p .` then catches a missing field or a
+   misspelt block in seconds. (On a fresh clone run `npm run dev` first: it
+   creates `next-env.d.ts`, without which every photo import is an error.)
 2. Push a branch with the article as `draft: true`. Vercel builds a preview
    (link in the pull request or the Vercel dashboard); drafts show there, so
    the client can read the article at `<preview>/blog/<slug>` before it goes live.
