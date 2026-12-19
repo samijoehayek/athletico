@@ -61,21 +61,19 @@ npm run lint
 ```
 
 Copy `.env.local.example` to `.env.local` and fill it in. The store runs without
-any environment variables — it just can't record an order, and the checkout
-shows placeholder payment details with a visible "setup pending" notice.
+any environment variables — it just can't record an order.
 
 ---
 
 ## 3. WHAT WE NEED FROM THE CLUB
 
-Everything below is currently a placeholder. Nothing here blocks development —
-it blocks **launch**.
+The store is live. Ticked items are done; the rest are still open.
 
 ### 3.1 Product content
 
-The catalogue now holds the club's real range: 23 products built from the 29
-lines of `merch price list.xlsx` (colours of the same item are one product with
-swatches), with the club's photos in `public/store/products/`. The photos are
+The catalogue holds the club's real range: 28 products (colours of the same item
+are one product with swatches), plus the Winter Package and the 3 Christmas
+offers, with the club's photos in `public/store/products/`. The photos are
 normalised by script: white background, trimmed, centred in a 1280×1600 (4:5)
 frame, JPEG q82.
 
@@ -138,7 +136,7 @@ checklist: `docs/qa/cash-on-collection-test.md`.
 App payments are being prepared on the `payment-gateways` branch
 (https://test.athletico-lb.com); that branch's copy of this file describes them.
 
-### 3.3 Order book — blocks receiving orders
+### 3.3 Order book
 
 The order book is a Google Sheet with an Apps Script web app
 (`docs/apps-script/Code.gs`, setup steps in its header), called only by the
@@ -164,7 +162,7 @@ Still needed:
 
 - [x] A Google account to own the sheet: the club's marketing account.
 - [ ] The **staff email addresses** for new orders (`NOTIFY_EMAILS`).
-- [ ] Deploy it and set `ORDERS_WEBHOOK_URL` + `ORDERS_SHARED_SECRET` on Vercel.
+- [x] Deploy it and set `ORDERS_WEBHOOK_URL` + `ORDERS_SHARED_SECRET` on Vercel.
 
 ### 3.4 Collection
 
@@ -174,9 +172,9 @@ Every order is collected, free, from one of the 10 branches in
 
 ### 3.5 Housekeeping
 
-- [ ] Real social links in `app/components/Footer.tsx` (still `facebook.com`,
-      `instagram.com`, … placeholders — pre-existing, not introduced here).
-- [ ] `NEXT_PUBLIC_SITE_URL` set to the live domain so social share images resolve.
+- [x] Real social links in `app/components/Footer.tsx`.
+- [x] The site's address for share images is athletico-lb.com (`lib/site.ts`;
+      `NEXT_PUBLIC_SITE_URL` overrides it).
 
 ---
 
@@ -286,7 +284,7 @@ just now"), and the full payload is written to the server log prefixed
 1. **The pinned gallery uses CSS `sticky`, not GSAP ScrollTrigger.** Identical
    visual result, survives resize and orientation change with no cleanup, and
    avoids a scroll-listener lifecycle bug class. GSAP remains in the project for
-   the Activities carousel.
+   the stacking cards on `/olympique-lyonnais`.
 2. **The catalogue grid entrance is a CSS animation, not Framer Motion.** The
    first implementation used Framer Motion's `initial`, which server-rendered
    every product card at `opacity: 0` — the store's primary content was

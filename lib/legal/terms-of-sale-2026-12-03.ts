@@ -1,7 +1,7 @@
 // Version 4 of the Terms and Conditions of Sale (3 Dec 2026): the club's
 // updated text (docs/legal/club-terms-of-sale-2026-12-03.pdf), verbatim except
-// for payment, which is in cash on collection while online payment waits for the
-// bank: clauses 5.1, 5.3, 5.5, section 6 (the club's invoice clause kept as 6.5),
+// for payment, which is in cash on collection while online payment is being
+// prepared: clauses 5.1, 5.3, 5.5, section 6 (the club's invoice clause kept as 6.5),
 // 9.3.3, 9.3.4, and the payment providers in 14. The club's own text, with BOB
 // Finance and card payment, is on the payment-gateways branch.
 
