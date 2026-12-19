@@ -22,6 +22,7 @@ const PARTNERS: Partner[] = [
   { name: "Technoblue", src: "/partners/partner6.png", width: 574, height: 520, scale: 1.08 },
   { name: "Toters", src: "/partners/partner7.png", width: 600, height: 191 },
   { name: "Promomedia", src: "/partners/partner8.png", width: 600, height: 323, scale: 0.95 },
+  { name: "Commercial Insurance", src: "/partners/partner9.png", width: 600, height: 381, scale: 1.1 },
 ];
 
 // Logos come in every shape, from a thin wordmark to a square badge. Fitting
