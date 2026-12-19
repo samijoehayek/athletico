@@ -24,8 +24,8 @@ export default function MyTeamSection() {
         {/* Text Content */}
         <div className="relative z-10 h-full flex items-center">
           <div className="w-full max-w-[1440px] mx-auto px-10 sm:px-6 lg:px-12 xl:px-[200px]">
-            <div className="text-white font-outfit">
-              {/* "MEET THE" */}
+            <div className="text-white">
+              {/* "THE" */}
               <h3
                 className="
     uppercase font-extrabold leading-none mb-2 tracking-tight
@@ -37,7 +37,7 @@ export default function MyTeamSection() {
                 THE
               </h3>
 
-              {/* "TEAM" */}
+              {/* "CLUB" */}
               <h2
                 className="uppercase font-extrabold leading-none tracking-tight
     text-6xl sm:text-7xl md:text-8xl lg:text-[150px] xl:text-[200px]

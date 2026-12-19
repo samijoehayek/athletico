@@ -1,4 +1,4 @@
-// app/contact/components/LocateUs.tsx
+// app/components/contact/LocateUs.tsx
 
 "use client";
 

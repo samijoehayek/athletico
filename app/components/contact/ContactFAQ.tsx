@@ -1,4 +1,4 @@
-// app/contact/components/ContactFAQ.tsx
+// app/components/contact/ContactFAQ.tsx
 
 "use client";
 

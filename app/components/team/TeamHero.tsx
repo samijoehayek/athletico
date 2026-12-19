@@ -1,4 +1,4 @@
-// app/team/components/TeamHero.tsx
+// app/components/team/TeamHero.tsx
 
 export default function TeamHero() {
   return (
