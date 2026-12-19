@@ -3,10 +3,9 @@
 // How a customer can pay. Isomorphic: the checkout renders it, the order route
 // validates against it.
 //
-// Until the bank's production credentials arrive (Dec 2026), the store takes
-// cash on collection only: the customer pays at the branch when they collect.
-// BOB Wallet and card payments are built and live on the `payment-gateways`
-// branch (test.athletico-lb.com), ready to merge back.
+// The store takes cash on collection only (Dec 2026): the customer pays at the
+// branch when they collect. App payments are being prepared on the
+// `payment-gateways` branch.
 
 export type PaymentMethodId = "cash";
 

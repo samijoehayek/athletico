@@ -14,18 +14,11 @@ panel, no commerce platform. One serverless function, one Google Sheet.
 | `/store` | Static | Landing, catalogue grid, category filtering, kit-drop band |
 | `/store/[slug]` | Static, one page per product | Product detail, Kit Customiser |
 | `/store/checkout` | Static shell, client form | Single-screen checkout |
-| `/store/order/[ref]?t=` | Client, polls the API | The order page: pending / paid / failed (with "try again"), read from the order sheet. For BOB it also carries the request it waits on (`&a=…&s=…`) |
-| `/store/pay/card` | Dynamic | Brief stop that hands the customer to the bank's payment page |
-| `/store/pay/simulate` | Dynamic, non-production only | Payment simulator, for a method whose credentials aren't set |
+| `/store/order/[ref]?t=` | Client, reads the API | The order page: the order confirmed and the amount to bring, read from the order sheet |
 | `/store/info` | Static | Collection, payment, sizing |
 | `/terms` | Static | Terms and Conditions of Sale, with PDF download |
-| `/api/orders` | Serverless | Validation, server-side re-pricing, saves the order, starts the payment |
-| `/api/orders/[ref]` | Serverless | Order status for the order page (token required); for BOB, asks BOB about the request the page waits on |
-| `/api/orders/[ref]/retry` | Serverless | Restart a failed payment for the same order (BOB: optionally to another number) |
-| `/api/payments/card/return` | Serverless | Customer back from the bank's page (paid, declined or cancelled); checks the gateway, then redirects to the order page |
-| `/api/payments/card/webhook` | Serverless | The gateway's notification, for customers who paid and closed the tab |
-| `/api/payments/bob/callback/[ref]/[attempt]/[sig]` | Serverless | BOB's callback when the customer approves or rejects in the app |
-| `/api/payments/simulate` | Serverless, non-production only | The simulator's approve / decline |
+| `/api/orders` | Serverless | Validation, server-side re-pricing, saves the order |
+| `/api/orders/[ref]` | Serverless | The order for the order page (token required) |
 
 ### Key files
 
@@ -39,18 +32,12 @@ lib/store/
   cart-context.tsx  React wrapper over the store
   order-book.ts     server client for the order sheet (Apps Script)
 lib/payments/
-  methods.ts        payment methods offered at checkout (BOB Wallet, card)
-  providers.ts      which methods are on, and how each payment starts
-  mpgs.ts           Mastercard Gateway client, and THE rule for "this card payment is paid"
-  card.ts           starts a card attempt; settles the sheet from what the gateway reports
-  bob-api.ts        BOB Finance client, and THE rule for "this BOB payment is paid"
-  bob.ts            sends a BOB request; settles the sheet from what BOB reports
-  origin.ts         the site's public address, for return and callback URLs
+  methods.ts        payment methods offered at checkout (cash on collection)
   orders.ts         loads an order back from the sheet for the order page
-  token.ts          signed links to order pages, and BOB requests bound to their order
+  token.ts          signed links to order pages
 lib/branches.ts     the 10 branches — collection picker, contact map and FAQ
 app/components/store/   all UI
-app/api/            orders, order status / retry, payment simulator
+app/api/            orders, order status
 docs/apps-script/Code.gs the Google Apps Script for the order book
 ```
 
@@ -136,100 +123,20 @@ Still open with the club:
 
 ### 3.2 Payments
 
-**On `main` (athletico-lb.com), the store takes cash on collection only (Dec
-2026).** Checkout has no payment step: the order is saved to the sheet as
-PENDING PAYMENT with METHOD "Cash on collection", the order page and email
-confirm it with the amount to bring, and staff set it to PAID when the customer
-pays at the branch. Orders from previews or a local machine are tagged as tests
-(`VERCEL_ENV` isn't `production`); on the live site, name a test order's
-customer "TEST ORDER…" and the sheet's clean-up (`purgeTestOrders`, v7) removes
-it while unpaid. Test checklist: `docs/qa/cash-on-collection-test.md`.
+The store takes **cash on collection** only (Dec 2026). Checkout has no payment
+step: the order is saved to the sheet as PENDING PAYMENT with METHOD "Cash on
+collection", the order page and email confirm it with the amount to bring, and
+staff set it to PAID when the customer pays at the branch. If the sheet can't be
+reached, the customer gets an error and no order is confirmed. The order page's
+link carries an HMAC token, so a reference alone reveals nothing.
 
-**BOB Wallet and card payments** are built and live on the `payment-gateways`
-branch, at https://test.athletico-lb.com, for the bank's testing. Everything
-below in this section describes that branch; it comes back to `main` once the
-bank's production credentials arrive.
+Orders from previews or a local machine are tagged as tests (`VERCEL_ENV` isn't
+`production`); on the live site, name a test order's customer "TEST ORDER…" and
+the sheet's clean-up (`purgeTestOrders`, v7) removes it while unpaid. Test
+checklist: `docs/qa/cash-on-collection-test.md`.
 
-Two methods, each offered at checkout only once its credentials are set
-(`lib/payments/providers.ts`):
-
-- **BOB Wallet**: the customer enters their BOB Finance mobile number and
-  approves a payment request in the BOB app (BOB merchant checkout API).
-- **Card**: Visa / Mastercard on Bank of Beirut's Mastercard Gateway hosted
-  payment page; card details never touch this site.
-
-The flow is the same for both:
-1. `/api/orders` re-prices the cart, validates, and writes the order to the
-   order sheet as PENDING PAYMENT. If the sheet can't be reached the customer
-   gets an error and no payment starts.
-2. The payment starts: a redirect to the payment page, or a BOB push.
-3. The customer lands on `/store/order/ATH-…?t=…`, which polls the order's
-   status. The link carries an HMAC token, so a reference alone reveals nothing.
-4. When the gateway confirms, the order sheet's `markPaid` flips the order and
-   its items to PAID, once; a failure flips them to PAYMENT FAILED and the page
-   offers "try again" (same order, new payment attempt).
-
-**How a card payment is confirmed.** The site never believes the browser or a
-notification. The customer's return, a cancel and the webhook only name the
-payment attempt; `reconcileCardAttempt` then asks the gateway, and the order is
-PAID only if the gateway says `result=SUCCESS`, `status=CAPTURED`, the full order
-total was captured, and the currency is USD (`classifyGatewayOrder`). This also
-replaces the plan's `successIndicator` comparison, which would have needed
-storing a value per attempt and could never be enough on its own.
-
-Each attempt has its own gateway order id (`ATH-261109-K4P2-3F9A0C`), because the
-gateway refuses to reuse one after a failure. A second charge on a paid order
-(an old payment page left open, say) is flagged "SECOND PAYMENT, REFUND IT" in
-the sheet's NOTES column. A captured amount that doesn't match the order leaves
-it unpaid and logs `AMOUNT MISMATCH`. Refunds are done in the merchant portal.
-
-Testing cards: with `MPGS_MERCHANT_ID=TESTATHLETICO`, use Mastercard
-`5123450000000008`, CVV `100`. The expiry decides the outcome: `01/39` approved,
-`05/39` declined. The 3-D Secure screen is an emulator with a result dropdown.
-Orders on a test merchant are tagged as tests in the sheet and emails, and a
-`TEST…` merchant is refused on production unless `PAYMENTS_TEST_ON_PRODUCTION=1`
-is set there, for testing on the live site before launch. Checkout then shows a
-"Test mode" notice. The switch does nothing with production credentials.
-
-**How a BOB payment is confirmed.** `/api/orders` sends BOB a payment request
-(`createPaymentOrder`) for the customer's BOB number; BOB pushes it to their app.
-The order page then checks every few seconds, and each check asks BOB about the
-request (`paymentOrder/detail`). BOB's callback does the same for a customer who
-closed the page. The callback isn't signed, so it never decides anything on its
-own: the order is PAID only if BOB reports status `0`, for this order (the
-request's comment carries the reference), in full, in USD (`classifyBobOrder`).
-
-Each request has its own 20-digit BOB order id (BOB's format). The order page
-URL and the callback URL carry it with an HMAC binding it to the order, which is
-how either finds the order with no database. Details from BOB's doc that shape
-the code:
-- Mobile numbers are `+961` + 8 digits; an `03` number keeps its 0
-  (`03 390 994` → `+96103390994`). `toBobMobile` normalises what customers type.
-- Status `1` pending, `0` paid, `-1` rejected, `-2` expired. Rejected and expired
-  are only recorded by the order page, which knows the current request: a late
-  callback about an older request can't fail an order whose new one is pending.
-- If BOB refuses the request outright (no wallet on that number, not enough
-  balance), the order page says why and lets the customer try another number.
-- After a minute without approval the page offers "Send it again". If both
-  requests get approved, the second is flagged "SECOND PAYMENT, REFUND IT".
-  Refunds are done by BOB (`reversePaymentOrder`, not wired up) or by the club.
-- BOB only accepts calls from whitelisted IPs. For testing, that's the
-  developer's Mac (run the site locally); for production, a relay server with a
-  fixed IP, since Vercel's IPs change.
-
-A method whose credentials aren't set can be replaced by the simulator:
-`PAYMENTS_SIMULATOR=1` on local and preview deployments (never on production).
-Its page has Approve / Decline buttons that drive the real order sheet, and
-simulated orders are marked "(simulated)" and "[TEST]" in the sheet and emails.
-
-- [x] Card, test: merchant ID and integration password (step 5).
-- [x] Card, webhook: registered in the test portal and `MPGS_WEBHOOK_SECRET`
-      set on Vercel (9 Nov). The production portal needs the same (see plan 9.2).
-- [ ] Card, live: production merchant ID, password and host from Bank of Beirut.
-- [x] BOB Wallet: built and tested against a stand-in for BOB's API (step 6).
-- [ ] BOB Wallet, test: UAT API key and merchant path from BOB, and an answer on
-      the IP whitelist (asked 16 Nov; the Mac's home IP isn't fixed).
-- [ ] BOB Wallet, live: production key, relay server's IP whitelisted.
+App payments are being prepared on the `payment-gateways` branch
+(https://test.athletico-lb.com); that branch's copy of this file describes them.
 
 ### 3.3 Order book — blocks receiving orders
 
@@ -242,16 +149,14 @@ of orders.
   sheet (DATE, ORDER, NAME, PHONE, DESCR, SIZE, QTY, COLOR, NAME TO PRINT,
   NUMBER, BRANCH) plus PRICE, PAYMENT and a coloured STATUS dropdown. NAME is
   the player's name from checkout, or the buyer's when left empty.
-- **Orders** tab: one row per order with the payment state (written by the
-  site only), totals, gateway references, T&C version and the full order as
-  JSON in a hidden column.
-- Item STATUS: `PENDING PAYMENT` → `PAID` (set by the site once a payment is
-  verified; until the payment integrations land, staff set it by hand after
-  checking the BOB reference) → `ORDERED` → `READY FOR COLLECTION` →
+- **Orders** tab: one row per order with the payment state, totals, T&C version
+  and the full order as JSON in a hidden column.
+- Item STATUS: `PENDING PAYMENT` → `PAID` (set by staff when the customer pays
+  at the branch) → `ORDERED` → `READY FOR COLLECTION` →
   `COLLECTED`, plus `PAYMENT FAILED`, `CANCELLED`, `REFUNDED`.
 - Actions `createOrder`, `markPaid`, `markFailed`, `getOrder` are idempotent
-  and run under a script lock: a repeated payment notification never
-  duplicates a row or an email.
+  and run under a script lock: a repeated call never duplicates a row or an
+  email. The store uses `createOrder` and `getOrder`.
 - On a new order it emails the staff in `NOTIFY_EMAILS` and sends the customer
   the acknowledgement of receipt (clause 5.2 of the Terms).
 
@@ -282,9 +187,8 @@ The club's T&C live in `lib/legal/`: `terms.ts` holds the version in force
 club's updated text (source: `docs/legal/club-terms-of-sale-2026-12-03.pdf`:
 all sales final, 4 hours to change printing, operation@athleticosc.com) with
 only payment set to cash on collection (5.1, 5.3, 5.5, section 6, 9.3.3–9.3.4,
-14). The `payment-gateways` branch publishes the club's text verbatim, which has
-BOB Finance and card payment. Earlier versions are in git history; only
-version 3's PDF is still published, because cash orders were accepted under it
+14). Earlier versions are in git history; only version 3's PDF is
+still published, because cash orders were accepted under it
 (1–3 Dec 2026). Versions 1 and 2 only ever applied to test orders. They feed three
 things that must never disagree:
 
@@ -357,36 +261,23 @@ Also enforced server-side:
 - sold-out variants are rejected
 - quantities are clamped to 10 per line
 - honeypot field returns a fake success so bots don't retry
-- rate limits (`lib/store/rate-limit.ts`): 5 orders a minute per IP; retries
-  10 per IP and 5 per order in 10 minutes; order-page checks 120 a minute per
-  IP and 60 per order; 4 BOB requests per phone number in 10 minutes (each one
-  rings someone's phone). Limits on an order are only counted after its token
-  is checked, so nobody can lock someone else's order out
+- rate limits (`lib/store/rate-limit.ts`): 5 orders a minute per IP; order-page
+  reads 60 a minute per IP and 30 per order, counted after the order's token is
+  checked, so nobody can lock someone else's order out
 - the Apps Script URL and shared secret never reach the client bundle
-- a test setup can't settle a real order and the live one can't settle a test
-  order (the order's test tag is fixed when it's placed); the simulator refuses
-  orders that aren't tagged as tests, since local and preview share the sheet
 - a reference that's already in the sheet gets a fresh one instead of being
   merged into someone else's order
 - headers on every page: `nosniff`, `Referrer-Policy:
   strict-origin-when-cross-origin` (order links carry their token),
   `X-Frame-Options: SAMEORIGIN`, a minimal `Permissions-Policy`
 
-**A payment is never left unrecorded quietly.** "Mark paid" is retried
-(`callOrderBookPersistently`); the order page asks the gateway or BOB about the
-open attempt on every check, not only their notifications; and if all of that
-fails, the server log has `UNRECORDED PAYMENT` with everything needed to fix it
-by hand. The order sheet script doesn't lock for reads (version 6), so the
-order page's checks never make a payment wait.
-
 **Known limitation:** the rate limits are in-memory and therefore per
 serverless instance: they stop bursts, not a determined attacker. A shared
 store would be the upgrade if abuse ever becomes real.
 
-**If Google is unreachable**, the order is refused before any payment starts
-("We couldn't save your order… nothing has been charged"), and the full
-payload is written to the server log prefixed `UNRECORDED ORDER`. The order
-book must be deployed and monitored.
+**If Google is unreachable**, the order is refused ("We couldn't save your order
+just now"), and the full payload is written to the server log prefixed
+`UNRECORDED ORDER`. The order book must be deployed and monitored.
 
 ---
 
@@ -410,6 +301,5 @@ book must be deployed and monitored.
 
 ## 8. Not included (per the proposal)
 
-BOB Wallet and card payments were outside the original proposal and are now
-being added (section 3.2). Still not included: customer accounts, automatic stock decrement, a CMS, discount codes, courier API
+Online payment (being prepared, section 3.2), customer accounts, automatic stock decrement, a CMS, discount codes, courier API
 integration, Arabic/RTL, analytics dashboards.

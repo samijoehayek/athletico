@@ -12,7 +12,7 @@ import { whatsappLink } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Collection, Payment & Sizing — Athletico Store",
   description:
-    "Branch collection, payment by BOB Wallet or card, and sizing for the Athletico Sports Club store.",
+    "Branch collection, cash payment on collection, and sizing for the Athletico Sports Club store.",
 };
 
 export default function StoreInfoPage() {
@@ -52,15 +52,11 @@ export default function StoreInfoPage() {
 
           <Block title="Payment">
             <p className="mb-3">
-              <strong className="text-[#0B3E80]">BOB Wallet</strong> — enter the mobile number of
-              your BOB Finance account at checkout, then approve the payment request in the BOB app.
-            </p>
-            <p className="mb-3">
-              <strong className="text-[#0B3E80]">Card</strong> — Visa or Mastercard, paid on Bank of
-              Beirut&apos;s secure payment page. Your card details are never entered on this website.
+              <strong className="text-[#0B3E80]">Cash on collection</strong>: pay in cash at your
+              branch when you collect your order. Nothing is paid online.
             </p>
             <p className="text-[#0B3E80]/55 text-sm">
-              Your order is prepared once the payment is confirmed. Prices are in US dollars.
+              Your order page shows the amount to bring. Prices are in US dollars.
             </p>
           </Block>
 
