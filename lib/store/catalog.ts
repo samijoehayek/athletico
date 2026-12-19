@@ -513,8 +513,3 @@ export function getRelated(slug: string, limit = 4): Product[] {
   const filler = PRODUCTS.filter((p) => p.slug !== slug && !shares(p));
   return [...sameCategory, ...filler].slice(0, limit);
 }
-
-/** A product is orderable only if at least one variant is in stock. */
-export function isOrderable(product: Product): boolean {
-  return product.variants.some((v) => v.stock !== "out");
-}
