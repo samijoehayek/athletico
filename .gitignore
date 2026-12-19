@@ -50,5 +50,6 @@ docs/*.html
 # design sources — masters belong in the club's drive, not in a public repo
 *.ai
 *.psd
+*.ps
 *.sketch
 *.fig
