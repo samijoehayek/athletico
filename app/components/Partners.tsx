@@ -16,7 +16,6 @@ interface Partner {
 
 const PARTNERS: Partner[] = [
   { name: "Matta et Associés", src: "/partners/partner1.png", width: 600, height: 350, scale: 1.12 },
-  { name: "Gerimax", src: "/partners/partner2.png", width: 600, height: 492, scale: 0.92 },
   { name: "Go Greece", src: "/partners/partner3.png", width: 551, height: 148, scale: 1.18 },
   { name: "BOB Finance", src: "/partners/partner4.png", width: 600, height: 261, scale: 0.82 },
   { name: "Sparx", src: "/partners/partner5.png", width: 600, height: 71 },

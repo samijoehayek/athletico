@@ -81,7 +81,7 @@ export default function KitCustomiser({
           Add personalisation
         </span>
         <span className="bg-[#FFE400] text-[#0B3E80] text-xs font-bold px-2.5 py-1">
-          + {formatUSD(personalisation.priceUSD)}
+          {personalisation.priceUSD > 0 ? `+ ${formatUSD(personalisation.priceUSD)}` : "Included"}
         </span>
       </label>
 

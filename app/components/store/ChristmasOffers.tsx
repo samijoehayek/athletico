@@ -57,7 +57,7 @@ export default function ChristmasOffers() {
               </h2>
             </div>
             <p className="lg:col-span-5 text-white/70 text-sm md:text-base leading-relaxed max-w-md lg:justify-self-end">
-              Three Athletico bundles for the season, each with our club hoodie in white or blue.
+              Three Athletico bundles for the season, each with our blue club hoodie.
               Choose the size, order online and collect from your branch.
             </p>
           </div>
@@ -152,7 +152,7 @@ function OfferCard({ offer, index }: { offer: Product; index: number }) {
             {offer.name}
           </h3>
           <p className="text-white/55 text-xs md:text-sm mt-1.5">
-            Hoodie in white or blue{extra ? ` · ${extra.name}` : ""}
+            Blue hoodie{extra ? ` · ${extra.name}` : ""}
           </p>
         </div>
         <div className="shrink-0 flex items-baseline gap-2 lg:flex-col lg:items-end lg:gap-0">

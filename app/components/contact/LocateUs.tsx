@@ -103,10 +103,10 @@ export default function LocateUs() {
           <div className="flex items-center gap-2">
             <EmailIcon />
             <a
-              href="mailto:OPERATION@ATHLETICO.COM"
+              href="mailto:operation@athleticosc.com"
               className="text-[#0B3E80] text-sm font-bold hover:text-[#0B3E80] transition-colors"
             >
-              OPERATION@ATHLETICO.COM
+              OPERATION@ATHLETICOSC.COM
             </a>
           </div>
         </div>

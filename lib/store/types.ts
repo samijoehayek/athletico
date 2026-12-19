@@ -97,6 +97,8 @@ export interface Product {
     label: string;
     /** Free initials on some of the items (the Winter Package's jacket and bag). */
     initials?: { maxChars: number; items: { slug: string; label: string }[] };
+    /** What the package is shown as worth, when the club sets it (otherwise its items added up). */
+    worthUSD?: number;
   };
 }
 

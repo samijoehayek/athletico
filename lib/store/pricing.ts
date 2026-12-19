@@ -49,6 +49,12 @@ export function priceCart(items: CartLineInput[]): PricedCart {
     const colourway = item.colourwayId
       ? product.colourways?.find((c) => c.id === item.colourwayId)
       : undefined;
+    // A colour that was taken off the store (the white hoodie, Dec 2026) can
+    // still sit in a saved bag; say so rather than order it with no colour.
+    if (item.colourwayId && !colourway) {
+      errors.push(`${product.name} is no longer available in that colour.`);
+      continue;
+    }
 
     // Personalisation is only chargeable on products that actually offer it —
     // otherwise a crafted payload could attach a fee (or skip one) at will.

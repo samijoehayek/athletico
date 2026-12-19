@@ -57,12 +57,13 @@ const WHITE = "#FFFFFF";
 const BLACK = "#111111";
 
 /**
- * Name and number on the back of a kit: $5, a name or surname of up to 10
- * letters, and 0–99. Each shirt has its own back photo (the club's photo with
- * the "NAME 10" placeholder taken out), so the preview matches the shirt.
+ * Name and number on the back of a kit: included in the kit's $70 (club, Dec
+ * 2026), a name or surname of up to 10 letters, and 0–99. Each shirt has its own
+ * back photo (the club's photo with the "NAME 10" placeholder taken out), so the
+ * preview matches the shirt.
  */
 function kitPrint(back: NonNullable<Product["personalisation"]>["back"]): Product["personalisation"] {
-  return { priceUSD: 5, maxChars: 10, back };
+  return { priceUSD: 0, maxChars: 10, back };
 }
 
 /** Everything sold on its own. Packages built from these are added below. */
@@ -201,12 +202,9 @@ const RANGE: Product[] = [
     name: "Hoodie",
     categories: ["winter"],
     priceUSD: 35,
-    images: [img("hoodie-white-1"), img("hoodie-white-2")],
-    colourways: [
-      // White: the club's own front and back shots, already on the site.
-      { id: "white", name: "White", hex: WHITE, images: [img("hoodie-white-1"), img("hoodie-white-2")] },
-      { id: "blue", name: "Blue", hex: BLUE, images: [img("hoodie-blue")] },
-    ],
+    images: [img("hoodie-blue")],
+    // Blue only: the white hoodie was taken off the store (club, Dec 2026).
+    colourways: [{ id: "blue", name: "Blue", hex: BLUE, images: [img("hoodie-blue")] }],
     variants: sizes("ATH-HOD", CLOTHING),
   },
   {
@@ -380,6 +378,7 @@ function pack(opts: {
   /** The package's own picture, per colour of the first item when it has colours. */
   image: (colourId?: string) => string;
   initials?: NonNullable<Product["bundle"]>["initials"];
+  worthUSD?: number;
   featured?: boolean;
 }): Product {
   const [main, ...rest] = opts.parts.map((s) => RANGE.find((p) => p.slug === s)!);
@@ -401,7 +400,7 @@ function pack(opts: {
       sku: `${opts.sku}-${v.size.replace(/\s+/g, "")}`,
       stock: restOut ? "out" : v.stock,
     })),
-    bundle: { includes: opts.parts, label: opts.label, initials: opts.initials },
+    bundle: { includes: opts.parts, label: opts.label, initials: opts.initials, worthUSD: opts.worthUSD },
     featured: opts.featured,
   };
 }
@@ -425,6 +424,8 @@ const WINTER_PACKAGE = pack({
       { slug: "back-bag", label: "Bag" },
     ],
   },
+  // Shown as worth $105: the three items plus the initials on two of them (club, Dec 2026).
+  worthUSD: 105,
   featured: true,
 });
 
@@ -479,6 +480,7 @@ export function getProduct(slug: string): Product | undefined {
 /** What the items in an offer cost bought one by one. */
 export function bundleWorthUSD(product: Product): number | null {
   if (!product.bundle) return null;
+  if (product.bundle.worthUSD !== undefined) return product.bundle.worthUSD;
   return product.bundle.includes.reduce((sum, s) => sum + (getProduct(s)?.priceUSD ?? 0), 0);
 }
 

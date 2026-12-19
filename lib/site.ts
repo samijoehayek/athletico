@@ -1,6 +1,15 @@
 // lib/site.ts
 //
-// Club-wide contact details shared by every page.
+// Club-wide addresses and contact details shared by every page.
+
+/**
+ * The live site's address, for links that must be absolute: share images,
+ * the sitemap, search engine data (canonical addresses included). It must be
+ * the domain the site is served on, or Google is sent to pages that don't
+ * exist. Change it here (or set NEXT_PUBLIC_SITE_URL) when the site moves to
+ * athleticosc.com, which still serves the club's old website.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://athletico-lb.com").replace(/\/+$/, "");
 
 /** HQ WhatsApp, digits only with country code. */
 export const WHATSAPP_NUMBER = "96170202030";

@@ -76,7 +76,10 @@ export default function StatisticsSection() {
 
 // ==================== ANIMATED STAT COMPONENT (DESKTOP) ====================
 function AnimatedStat({ stat }: { stat: Stat }) {
-  const [count, setCount] = useState(0);
+  // Starts at the real number so the page's HTML carries it (search engines,
+  // AI tools and link previews read the HTML, not the animation). The number
+  // is hidden until it scrolls into view, then counts up from 0.
+  const [count, setCount] = useState(stat.value);
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
@@ -133,7 +136,10 @@ function AnimatedStat({ stat }: { stat: Stat }) {
 
 // ==================== ANIMATED STAT COMPONENT (MOBILE) ====================
 function AnimatedStatMobile({ stat }: { stat: Stat }) {
-  const [count, setCount] = useState(0);
+  // Starts at the real number so the page's HTML carries it (search engines,
+  // AI tools and link previews read the HTML, not the animation). The number
+  // is hidden until it scrolls into view, then counts up from 0.
+  const [count, setCount] = useState(stat.value);
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
 
