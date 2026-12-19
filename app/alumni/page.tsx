@@ -349,7 +349,7 @@ function AlumniSection() {
             <div className="relative mb-6">
               <div
                 ref={namesStripRef}
-                className="relative flex gap-4 overflow-x-auto pb-4 scrollbar-hide"
+                className="relative flex gap-4 overflow-x-auto pb-4"
               >
                 {alumniData.map((alumni, index) => (
                   <button
@@ -383,7 +383,7 @@ function AlumniSection() {
             {/* Content */}
             <div
               ref={scrollContainerRef}
-              className="h-[70vh] overflow-y-auto scrollbar-hide"
+              className="h-[70vh] overflow-y-auto"
             >
               {alumniData.map((alumni, index) => (
                 <div
@@ -444,7 +444,7 @@ function AlumniSection() {
             {/* Right Content (70%) */}
             <div
               ref={scrollContainerRef}
-              className="w-[70%] h-[500px] overflow-y-auto scrollbar-hide pr-4"
+              className="w-[70%] h-[500px] overflow-y-auto pr-4"
               style={{
                 scrollbarWidth: "none",
                 msOverflowStyle: "none",
