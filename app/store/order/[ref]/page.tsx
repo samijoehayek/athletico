@@ -2,8 +2,8 @@
 //
 // /store/order/ATH-…?t=<token>. The token comes from checkout (and, later, the
 // order emails); without it the page shows nothing about the order. It also
-// carries the payment attempts it checks while it waits (a card attempt `a`, or
-// BOB requests `a` + `s`), and a refused BOB request says why (`why`).
+// carries the BOB requests it checks while it waits (`a` + `s`), and a refused
+// BOB request says why (`why`).
 
 import type { Metadata } from "next";
 import Navbar from "../../../components/Navbar";

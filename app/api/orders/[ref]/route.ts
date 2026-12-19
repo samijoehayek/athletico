@@ -6,15 +6,13 @@
 // the browser, so a customer can't talk their order into "paid".
 //
 // While a payment is open, each check also asks the provider about it, so the
-// order settles even if the bank's or BOB's own notification never arrives:
-//   card  &a=<gateway attempt>      (the attempt id itself names the order)
+// order settles even if the provider's own notification never arrives:
 //   BOB   &a=<request>&s=<sig>…     (every request the page sent, newest last,
 //                                    each signed by lib/payments/bob.ts)
 
 import { NextResponse } from "next/server";
 import { reconcileBobAttempts } from "@/lib/payments/bob";
 import { isBobOrderId } from "@/lib/payments/bob-api";
-import { reconcileCardAttempt, referenceOfAttempt } from "@/lib/payments/card";
 import { loadOrder, publicView } from "@/lib/payments/orders";
 import { isValidAttemptSignature, isValidOrderToken } from "@/lib/payments/token";
 import { clientIp, createLimiter } from "@/lib/store/rate-limit";
@@ -66,12 +64,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ ref:
       const reconciled = await reconcileBobAttempts(reference, attempts, "poll", loaded);
       if (reconciled.status) loaded.status = reconciled.status;
     }
-  }
-
-  const cardAttempt = searchParams.get("a");
-  if (loaded.status === "PENDING PAYMENT" && method === "card" && referenceOfAttempt(cardAttempt) === reference) {
-    const reconciled = await reconcileCardAttempt(reference, cardAttempt as string, "poll", loaded);
-    if (reconciled.status) loaded.status = reconciled.status;
   }
 
   return NextResponse.json({ ok: true, order: publicView(reference, loaded) }, { headers: NO_STORE });

@@ -119,7 +119,7 @@ export default function CheckoutForm({
       }
 
       // The order now exists in the club's order sheet, so the bag has done its
-      // job. Payment happens next: on the bank's page (redirect) or in the BOB
+      // job. Payment happens next: on a payment page (redirect) or in the BOB
       // app while the order page waits (await). Either way the order page,
       // which reads the sheet, is where the customer ends up.
       clear();
@@ -383,16 +383,14 @@ export default function CheckoutForm({
                     : "bg-[#0B3E80] text-white hover:bg-[#2B87C8]"
               }`}
             >
-              {submitting ? "Placing order…" : method === "card" ? "Continue to payment" : "Place order & pay"}
+              {submitting ? "Placing order…" : "Place order & pay"}
             </button>
-            {/* Says what happens next for the chosen method, so the bank page or the
-                BOB notification is expected rather than a surprise. */}
+            {/* Says what happens next for the chosen method, so the BOB
+                notification is expected rather than a surprise. */}
             <p className="text-[#0B3E80]/45 text-xs mt-3 leading-relaxed text-center">
-              {method === "card"
-                ? "You'll pay on Bank of Beirut's secure page, then come back here."
-                : method === "bob-wallet"
-                  ? "You'll approve the payment in your BOB Finance app."
-                  : "Choose a payment method above."}{" "}
+              {method === "bob-wallet"
+                ? "You'll approve the payment in your BOB Finance app."
+                : "Choose a payment method above."}{" "}
               {COLLECTION_ETA}.
             </p>
           </div>

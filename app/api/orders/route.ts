@@ -182,7 +182,7 @@ async function placeOrder(payload: OrderPayload, ip: string): Promise<NextRespon
       method: paymentMethod,
       label: PAYMENT_METHODS[paymentMethod].sheetLabel,
       mobile,
-      // Marks orders paid through the simulator or the gateway's test profile,
+      // Marks orders paid through the simulator or a provider's test system,
       // so they can never be mistaken for real money in the sheet.
       simulated: isTestPayment(paymentMethod) || undefined,
     },

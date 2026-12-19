@@ -28,10 +28,7 @@ const GIVE_UP_MS = 20 * 60_000;
 /** BOB: offer to send the request again if it hasn't been approved after this. */
 const RESEND_AFTER_MS = 60_000;
 
-/**
- * A payment attempt this page checks while it waits: a card attempt (`a`), or
- * a BOB request with its server signature (`a`, `s`).
- */
+/** A BOB request this page checks while it waits (`a`), with its server signature (`s`). */
 export type Attempt = { a: string; s: string };
 /** BOB requests followed at once; older ones can still be approved. */
 const MAX_ATTEMPTS = 5;
@@ -355,12 +352,12 @@ function ReadyView({
   );
 }
 
-/** t, then each attempt's a (and s, for BOB) in order. */
+/** t, then each request's a and s, in order. */
 function attemptQuery(token: string, attempts: Attempt[]): URLSearchParams {
   const query = new URLSearchParams({ t: token });
   for (const { a, s } of attempts) {
     query.append("a", a);
-    if (s) query.append("s", s);
+    query.append("s", s);
   }
   return query;
 }

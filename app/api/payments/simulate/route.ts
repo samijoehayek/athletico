@@ -3,9 +3,9 @@
 // POST {ref, t, outcome: "approve" | "decline"}: the payment simulator's
 // verdict. Exists only while PAYMENTS_SIMULATOR=1 on a non-production
 // deployment (lib/payments/providers.ts); everywhere else it answers 404.
-// It drives the real order sheet exactly as a gateway confirmation will, so
+// It drives the real order sheet exactly as a provider's confirmation will, so
 // the order page, the PAID / PAYMENT FAILED statuses and retries can be tested
-// before any bank credentials exist.
+// before any credentials exist.
 
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";

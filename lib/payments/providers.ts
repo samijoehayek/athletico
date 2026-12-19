@@ -5,19 +5,15 @@
 //
 // A method is offered at checkout only when its provider is configured (its
 // credentials are set). Real providers:
-//   card        Mastercard Gateway (MPGS) Hosted Checkout, Bank of Beirut — step 5
-//   bob-wallet  BOB Finance merchant checkout API — step 6
+//   bob-wallet  BOB Finance merchant checkout API (lib/payments/bob.ts)
 //
-// The SIMULATOR stands in for both while credentials are pending, so the whole
-// order lifecycle (pending → paid / failed → confirmed) can be exercised against
-// the real order sheet. It is on only when PAYMENTS_SIMULATOR=1 AND the
+// The SIMULATOR stands in for a method while its credentials are pending, so the
+// whole order lifecycle (pending → paid / failed → confirmed) can be exercised
+// against the real order sheet. It is on only when PAYMENTS_SIMULATOR=1 AND the
 // deployment is not production; a production deployment can never offer it.
 
 import { bobProvider } from "./bob";
-import { bobIsTest } from "./bob-api";
-import { cardProvider } from "./card";
 import { PAYMENT_METHODS, type PaymentMethodId, type PaymentNextStep } from "./methods";
-import { mpgsIsTest } from "./mpgs";
 import { orderPageUrl, orderToken } from "./token";
 
 /** The parts of a stored order a provider needs. */
@@ -36,6 +32,8 @@ export type StartResult =
 interface PaymentProvider {
   /** Credentials present, so the method can be offered. */
   configured(): boolean;
+  /** No real money can move: the simulator, or a provider's test system. */
+  isTest(): boolean;
   /** Begin (or restart, after a failure) the payment for an order. */
   start(order: PayableOrder): Promise<StartResult>;
 }
@@ -47,6 +45,7 @@ export function simulatorEnabled(): boolean {
 /** Sends the customer to the simulator page, whatever method they chose. */
 const simulator: PaymentProvider = {
   configured: simulatorEnabled,
+  isTest: () => true,
   async start(order) {
     const params = new URLSearchParams({ ref: order.reference, t: orderToken(order.reference) });
     return { ok: true, next: { kind: "redirect", url: `/store/pay/simulate?${params}` } };
@@ -55,7 +54,6 @@ const simulator: PaymentProvider = {
 
 const PROVIDERS: Record<PaymentMethodId, PaymentProvider> = {
   "bob-wallet": bobProvider,
-  card: cardProvider,
 };
 
 function providerFor(method: PaymentMethodId): PaymentProvider | null {
@@ -69,17 +67,9 @@ export function availableMethods(): PaymentMethodId[] {
   return (Object.keys(PAYMENT_METHODS) as PaymentMethodId[]).filter((m) => providerFor(m) !== null);
 }
 
-/**
- * True when no real money can move for this method: the simulator, or the
- * gateway's test profile. Such orders are tagged as tests in the sheet and emails.
- */
+/** Orders paid by a test method are tagged as tests in the sheet and emails. */
 export function isTestPayment(method: PaymentMethodId): boolean {
-  const provider = providerFor(method);
-  return (
-    provider === simulator ||
-    (provider === cardProvider && mpgsIsTest()) ||
-    (provider === bobProvider && bobIsTest())
-  );
+  return providerFor(method)?.isTest() ?? false;
 }
 
 export async function startPayment(order: PayableOrder): Promise<StartResult> {

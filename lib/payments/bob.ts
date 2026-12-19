@@ -42,6 +42,7 @@ const perMobile = createLimiter({ windowMs: 10 * 60_000, max: 4 });
 
 export const bobProvider = {
   configured: bobConfigured,
+  isTest: bobIsTest,
 
   async start(order: PayableOrder): Promise<StartResult> {
     const mobile = toBobMobile(order.payment.mobile ?? "");

@@ -376,8 +376,8 @@ function getOrder_(reference) {
 }
 
 /**
- * Removes test orders: those the website tagged as tests (simulator, test card
- * merchant, BOB test system: ORDER JSON payment.simulated) and the editor's
+ * Removes test orders: those the website tagged as tests (simulator,
+ * BOB test system: ORDER JSON payment.simulated) and the editor's
  * TEST-… orders, from both tabs. A real order can't match, whatever its
  * reference. With dryRun (the default) it only lists what it would remove.
  * Deleted rows can be brought back from File → Version history.
@@ -670,10 +670,10 @@ function findOrderRow_(orders, reference) {
     .createTextFinder(String(reference)).matchEntireCell(true).findNext();
   return hit ? hit.getRow() : 0;
 }
-/** "BOB Wallet", "Card", … from the website's label, flagged when simulated. */
+/** "BOB Wallet", … from the website's label, flagged when simulated. */
 function methodLabel_(payment) {
   if (!payment) return "";
-  var known = { "card": "Card", "bob-wallet": "BOB Wallet", "bob": "BOB Finance" };
+  var known = { "bob-wallet": "BOB Wallet", "bob": "BOB Finance" };
   var label = payment.label || known[payment.method] || String(payment.method || "");
   return payment.simulated && label.indexOf("simulated") === -1 ? label + " (simulated)" : label;
 }

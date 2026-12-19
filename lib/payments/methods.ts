@@ -6,7 +6,7 @@
 // the credentials that are configured, so a method without credentials never
 // appears.
 
-export type PaymentMethodId = "bob-wallet" | "card";
+export type PaymentMethodId = "bob-wallet";
 
 export interface PaymentMethodInfo {
   id: PaymentMethodId;
@@ -24,16 +24,10 @@ export const PAYMENT_METHODS: Record<PaymentMethodId, PaymentMethodInfo> = {
     blurb: "Enter your BOB Finance mobile number, then approve the payment in the BOB app.",
     sheetLabel: "BOB Wallet",
   },
-  card: {
-    id: "card",
-    label: "Card",
-    blurb: "Visa or Mastercard, paid on Bank of Beirut's secure payment page.",
-    sheetLabel: "Card",
-  },
 };
 
 export function isPaymentMethodId(value: unknown): value is PaymentMethodId {
-  return value === "bob-wallet" || value === "card";
+  return typeof value === "string" && Object.hasOwn(PAYMENT_METHODS, value);
 }
 
 /**
@@ -54,7 +48,7 @@ export type PaymentStatus = "PENDING PAYMENT" | "PAID" | "PAYMENT FAILED" | "REF
 
 /** What the browser does after an order has been created. */
 export type PaymentNextStep =
-  /** Leave the site for a payment page (the card gateway, or the simulator). */
+  /** Leave the site for a payment page (today, only the simulator). */
   | { kind: "redirect"; url: string }
   /** Stay on the order page and wait (BOB: the customer approves in the app). */
   | { kind: "await"; url: string };

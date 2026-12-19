@@ -40,9 +40,9 @@ export function bobIsTest(): boolean {
 }
 
 /**
- * Credentials are present and safe to use here. Same rule as the card gateway
- * (lib/payments/mpgs.ts): test credentials are refused on production unless
- * PAYMENTS_TEST_ON_PRODUCTION=1, and the switch does nothing with production ones.
+ * Credentials are present and safe to use here. Test credentials are refused on
+ * production unless PAYMENTS_TEST_ON_PRODUCTION=1, because a test payment marks
+ * an order as paid with no money; the switch does nothing with production ones.
  */
 export function bobConfigured(): boolean {
   if (!config()) return false;

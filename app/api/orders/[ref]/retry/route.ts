@@ -16,7 +16,7 @@ import { isValidLebanesePhone } from "@/lib/store/validate";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Each retry can push a BOB request to a phone or open a gateway session, so
+// Each retry can push a BOB request to a phone so
 // it's limited per connection and per order (lib/store/rate-limit.ts).
 const perIp = createLimiter({ windowMs: 10 * 60_000, max: 10 });
 const perOrder = createLimiter({ windowMs: 10 * 60_000, max: 5 });

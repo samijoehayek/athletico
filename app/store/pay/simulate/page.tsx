@@ -1,7 +1,6 @@
 // app/store/pay/simulate/page.tsx
 //
-// Stand-in for the bank's payment page and the BOB app while their credentials
-// are pending. Exists only when PAYMENTS_SIMULATOR=1 on a non-production
+// Stand-in for a payment provider while its credentials are pending. Exists only when PAYMENTS_SIMULATOR=1 on a non-production
 // deployment; production answers 404.
 
 import type { Metadata } from "next";

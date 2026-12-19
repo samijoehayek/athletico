@@ -5,7 +5,7 @@
 // The simulator's screen: the order total and two buttons. "Approve" and
 // "Decline" go through /api/payments/simulate, which marks the order PAID or
 // PAYMENT FAILED in the real order sheet, then returns the customer to the
-// order page, exactly the path a real gateway confirmation will take.
+// order page, exactly the path a real confirmation will take.
 
 import { useEffect, useState } from "react";
 import type { PublicOrder } from "@/lib/payments/orders";
@@ -56,8 +56,7 @@ export default function PaymentSimulator({ reference, token }: { reference: stri
           {order ? formatUSD(order.totalUSD) : "…"}
         </h1>
         <p className="font-[family-name:var(--font-outfit)] text-[#0B3E80]/60 text-sm mb-8">
-          Order {reference}. This screen stands in for{" "}
-          {order?.method === "bob-wallet" ? "the approval screen in the BOB Finance app" : "the bank's card payment page"}{" "}
+          Order {reference}. This screen stands in for the approval screen in the BOB Finance app
           until the real credentials are configured.
         </p>
 
