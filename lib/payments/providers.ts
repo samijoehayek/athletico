@@ -6,6 +6,10 @@
 // A method is offered at checkout only when its provider is configured (its
 // credentials are set). Real providers:
 //   bob-wallet  BOB Finance merchant checkout API (lib/payments/bob.ts)
+// Whish (Whish Pay) and neo (neo Online Gateway, Bank Audi) have none yet: both
+// give their API documentation only to approved merchants, so there is nothing
+// to build against (docs/STORE.md, section 3.2). When it arrives, add a file
+// like bob.ts and an entry in PROVIDERS.
 //
 // The SIMULATOR stands in for a method while its credentials are pending, so the
 // whole order lifecycle (pending → paid / failed → confirmed) can be exercised
@@ -52,7 +56,7 @@ const simulator: PaymentProvider = {
   },
 };
 
-const PROVIDERS: Record<PaymentMethodId, PaymentProvider> = {
+const PROVIDERS: Partial<Record<PaymentMethodId, PaymentProvider>> = {
   "bob-wallet": bobProvider,
 };
 

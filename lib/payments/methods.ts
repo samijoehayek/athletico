@@ -6,23 +6,45 @@
 // the credentials that are configured, so a method without credentials never
 // appears.
 
-export type PaymentMethodId = "bob-wallet";
+export type PaymentMethodId = "bob-wallet" | "whish" | "neo";
 
 export interface PaymentMethodInfo {
   id: PaymentMethodId;
   label: string;
   /** One line under the label at checkout. */
   blurb: string;
+  /** Under the "Place order" button: what happens next, so it's no surprise. */
+  next: string;
   /** Written into the order sheet's METHOD / PAYMENT columns. */
   sheetLabel: string;
 }
 
+/** In display order. */
 export const PAYMENT_METHODS: Record<PaymentMethodId, PaymentMethodInfo> = {
   "bob-wallet": {
     id: "bob-wallet",
     label: "BOB Wallet",
     blurb: "Enter your BOB Finance mobile number, then approve the payment in the BOB app.",
+    next: "You'll approve the payment in your BOB Finance app.",
     sheetLabel: "BOB Wallet",
+  },
+  // Whish and neo have no provider yet (lib/payments/providers.ts): their
+  // payment documentation is only given to approved merchants. Only the
+  // simulator can offer them, and the wording is to be checked against the
+  // real payment pages.
+  whish: {
+    id: "whish",
+    label: "Whish",
+    blurb: "Pay from your Whish account.",
+    next: "You'll continue to Whish to approve the payment, then come back here.",
+    sheetLabel: "Whish",
+  },
+  neo: {
+    id: "neo",
+    label: "neo",
+    blurb: "Pay from your neo account (Bank Audi's digital bank).",
+    next: "You'll continue to neo to approve the payment, then come back here.",
+    sheetLabel: "neo",
   },
 };
 

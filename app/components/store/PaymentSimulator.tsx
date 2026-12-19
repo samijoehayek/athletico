@@ -56,8 +56,8 @@ export default function PaymentSimulator({ reference, token }: { reference: stri
           {order ? formatUSD(order.totalUSD) : "…"}
         </h1>
         <p className="font-[family-name:var(--font-outfit)] text-[#0B3E80]/60 text-sm mb-8">
-          Order {reference}. This screen stands in for the approval screen in the BOB Finance app
-          until the real credentials are configured.
+          Order {reference}. This screen stands in for the payment approval in the{" "}
+          {order?.methodLabel ?? "payment"} app until the real credentials are configured.
         </p>
 
         <div className="grid grid-cols-2 gap-3">

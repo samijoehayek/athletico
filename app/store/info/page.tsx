@@ -1,21 +1,28 @@
 // app/store/info/page.tsx
 // The page that stops the club answering the same four questions every day.
+// Rendered per request, like the checkout, so it only names the payment methods
+// this deployment really offers.
 
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import { BRANCHES } from "@/lib/branches";
+import { PAYMENT_METHODS } from "@/lib/payments/methods";
+import { availableMethods } from "@/lib/payments/providers";
 import { COLLECTION_ETA } from "@/lib/store/pricing";
 import { whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Collection, Payment & Sizing — Athletico Store",
   description:
-    "Branch collection, payment by BOB Wallet, and sizing for the Athletico Sports Club store.",
+    "Branch collection, payment and sizing for the Athletico Sports Club store.",
 };
 
+export const dynamic = "force-dynamic";
+
 export default function StoreInfoPage() {
+  const methods = availableMethods();
   return (
     <main className="bg-[#F1EAEA] min-h-screen">
       <Navbar mode="dark" />
@@ -51,10 +58,15 @@ export default function StoreInfoPage() {
           </Block>
 
           <Block title="Payment">
-            <p className="mb-3">
-              <strong className="text-[#0B3E80]">BOB Wallet</strong> — enter the mobile number of
-              your BOB Finance account at checkout, then approve the payment request in the BOB app.
-            </p>
+            {methods.length === 0 && (
+              <p className="mb-3">Online payment is being set up and will open very soon.</p>
+            )}
+            {methods.map((id) => (
+              <p key={id} className="mb-3">
+                <strong className="text-[#0B3E80]">{PAYMENT_METHODS[id].label}</strong>:{" "}
+                {PAYMENT_METHODS[id].blurb}
+              </p>
+            ))}
             <p className="text-[#0B3E80]/55 text-sm">
               Your order is prepared once the payment is confirmed. Prices are in US dollars.
             </p>

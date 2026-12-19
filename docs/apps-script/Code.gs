@@ -673,7 +673,7 @@ function findOrderRow_(orders, reference) {
 /** "BOB Wallet", … from the website's label, flagged when simulated. */
 function methodLabel_(payment) {
   if (!payment) return "";
-  var known = { "bob-wallet": "BOB Wallet", "bob": "BOB Finance" };
+  var known = { "bob-wallet": "BOB Wallet", "whish": "Whish", "neo": "neo", "bob": "BOB Finance" };
   var label = payment.label || known[payment.method] || String(payment.method || "");
   return payment.simulated && label.indexOf("simulated") === -1 ? label + " (simulated)" : label;
 }

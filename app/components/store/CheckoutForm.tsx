@@ -19,7 +19,7 @@ import {
   validateOrder,
   type FieldErrors,
 } from "@/lib/store/validate";
-import type { PaymentMethodId, PaymentNextStep } from "@/lib/payments/methods";
+import { PAYMENT_METHODS, type PaymentMethodId, type PaymentNextStep } from "@/lib/payments/methods";
 import type { CustomerDetails } from "@/lib/store/types";
 import PaymentMethodPicker from "./PaymentMethodPicker";
 
@@ -385,12 +385,10 @@ export default function CheckoutForm({
             >
               {submitting ? "Placing order…" : "Place order & pay"}
             </button>
-            {/* Says what happens next for the chosen method, so the BOB
-                notification is expected rather than a surprise. */}
+            {/* Says what happens next for the chosen method, so a payment page
+                or a BOB notification is expected rather than a surprise. */}
             <p className="text-[#0B3E80]/45 text-xs mt-3 leading-relaxed text-center">
-              {method === "bob-wallet"
-                ? "You'll approve the payment in your BOB Finance app."
-                : "Choose a payment method above."}{" "}
+              {method ? PAYMENT_METHODS[method].next : "Choose a payment method above."}{" "}
               {COLLECTION_ETA}.
             </p>
           </div>

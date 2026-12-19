@@ -16,7 +16,7 @@ panel, no commerce platform. One serverless function, one Google Sheet.
 | `/store/checkout` | Static shell, client form | Single-screen checkout |
 | `/store/order/[ref]?t=` | Client, polls the API | The order page: pending / paid / failed (with "try again"), read from the order sheet. For BOB it also carries the request it waits on (`&a=…&s=…`) |
 | `/store/pay/simulate` | Dynamic, non-production only | Payment simulator, for a method whose credentials aren't set |
-| `/store/info` | Static | Collection, payment, sizing |
+| `/store/info` | Dynamic | Collection, sizing, and the payment methods on offer |
 | `/terms` | Static | Terms and Conditions of Sale, with PDF download |
 | `/api/orders` | Serverless | Validation, server-side re-pricing, saves the order, starts the payment |
 | `/api/orders/[ref]` | Serverless | Order status for the order page (token required); for BOB, asks BOB about the request the page waits on |
@@ -36,7 +36,7 @@ lib/store/
   cart-context.tsx  React wrapper over the store
   order-book.ts     server client for the order sheet (Apps Script)
 lib/payments/
-  methods.ts        payment methods offered at checkout (BOB Wallet)
+  methods.ts        payment methods offered at checkout (BOB Wallet, Whish, neo)
   providers.ts      which methods are on, and how each payment starts
   bob-api.ts        BOB Finance client, and THE rule for "this BOB payment is paid"
   bob.ts            sends a BOB request; settles the sheet from what BOB reports
@@ -145,13 +145,17 @@ A method is offered at checkout only once its credentials are set
 (`lib/payments/providers.ts`):
 
 - **BOB Wallet**: the customer enters their BOB Finance mobile number and
-  approves a payment request in the BOB app (BOB merchant checkout API).
+  approves a payment request in the BOB app (BOB merchant checkout API). Built;
+  waiting for BOB's credentials.
+- **Whish** (Whish Pay) and **neo** (neo Online Gateway, Bank Audi): only the
+  simulator. Neither publishes its API; both give it to approved merchants.
 
 The flow:
 1. `/api/orders` re-prices the cart, validates, and writes the order to the
    order sheet as PENDING PAYMENT. If the sheet can't be reached the customer
    gets an error and no payment starts.
-2. The payment starts: for BOB, a push to the customer's app.
+2. The payment starts: a push to the customer's app (BOB), or a redirect to a
+   payment page (today only the simulator).
 3. The customer lands on `/store/order/ATH-…?t=…`, which polls the order's
    status. The link carries an HMAC token, so a reference alone reveals nothing.
 4. When the provider confirms, the order sheet's `markPaid` flips the order and
@@ -188,15 +192,44 @@ the code:
   developer's Mac (run the site locally); for production, a relay server with a
   fixed IP, since Vercel's IPs change.
 
+**Adding Whish and neo.** What is known from their public pages:
+- Whish Pay (https://www.whish.money/corporate-solutions, "Checkout Services",
+  has a Custom option; https://www.whish.money/faq-new): needs a Whish corporate
+  account. The documentation follows its approval.
+- neo Online Gateway (https://www.neo.com.lb/neobusiness,
+  https://www.neo.com.lb/english/faq-business): requested in the neo Business
+  Portal, which asks for a forward success URL and a forward failure URL. One
+  gateway per business.
+
+Once a provider's documentation is here, write `lib/payments/<name>.ts` with a
+`configured` / `isTest` / `start` provider and a `reconcile…` like `bob.ts`, add
+it to `PROVIDERS`, and have `/api/orders/[ref]` call the reconcile. The rules
+that don't change: the amount comes from the server; PAID only after the server
+has asked the provider and the order, the amount and the currency match; a
+callback or a return to the site is only a nudge; a second payment is flagged
+for a refund. Don't copy endpoints from unofficial plugins: those found for
+Whish disagree with each other.
+
 A method whose credentials aren't set can be replaced by the simulator:
 `PAYMENTS_SIMULATOR=1` on local and preview deployments (never on production).
 Its page has Approve / Decline buttons that drive the real order sheet, and
 simulated orders are marked "(simulated)" and "[TEST]" in the sheet and emails.
 
-- [x] BOB Wallet: built and tested against a stand-in for BOB's API (step 6).
+To test all of this without credentials or the real sheet, run
+`npm run build && node docs/qa/app-payments-test.mjs`: it plays BOB and the
+order sheet on your machine (paid, rejected, expired, wrong amount, forged and
+repeated callbacks, BOB or the sheet down, retries, second payments) and checks
+that production offers nothing without production credentials.
+
+- [x] BOB Wallet: built and tested against a stand-in for BOB's API.
 - [ ] BOB Wallet, test: UAT API key and merchant path from BOB, and an answer on
       the IP whitelist (asked 16 Nov; the Mac's home IP isn't fixed).
 - [ ] BOB Wallet, live: production key, relay server's IP whitelisted.
+- [ ] Whish: corporate account, then its API documentation and test access.
+- [ ] neo: business account, then the gateway request and its documentation.
+- [ ] Cash on collection next to the app payments, or not: this branch's
+      checkout has no cash option, so merging it as it is would remove the one
+      on `main`.
 
 ### 3.3 Order book — blocks receiving orders
 
@@ -247,10 +280,10 @@ The club's T&C live in `lib/legal/`: `terms.ts` holds the version in force
 (`TERMS_VERSION`). On this branch, version 4 (`terms-of-sale-2026-12-03-online.ts`,
 id `2026-12-03-online`) is the club's updated text verbatim (source:
 `docs/legal/club-terms-of-sale-2026-12-03.pdf`). It still offers card payment
-(5.1, 5.5, 6.1, 6.6, 6.7, 9.3.3, 14), which the store no longer takes: the club has
-to approve a new text before this branch goes live. `main` publishes the same text with cash on collection (id
-`2026-12-03`). Earlier versions are in git history; versions 1 and 2 only ever
-applied to test orders. They feed three
+(5.1, 5.5, 6.1, 6.6, 6.7, 9.3.3, 14), which the store no longer takes: the
+club has to approve a new text before this branch goes live. `main` publishes
+the same text with cash on collection (id `2026-12-03`). Earlier versions are in
+git history; versions 1 and 2 only ever applied to test orders. They feed three
 things that must never disagree:
 
 - `/terms`: the web page (contents with jump links, numbered clauses,
