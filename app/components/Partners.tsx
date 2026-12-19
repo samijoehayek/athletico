@@ -19,7 +19,7 @@ const PARTNERS: Partner[] = [
   { name: "Go Greece", src: "/partners/partner3.png", width: 551, height: 148, scale: 1.18 },
   { name: "BOB Finance", src: "/partners/partner4.png", width: 600, height: 261, scale: 0.82 },
   { name: "Sparx", src: "/partners/partner5.png", width: 600, height: 71 },
-  { name: "Technoblue", src: "/partners/partner6.png", width: 574, height: 520, scale: 1.08 },
+  { name: "Technoblue", src: "/partners/partner6.png", width: 574, height: 520 },
   { name: "Toters", src: "/partners/partner7.png", width: 600, height: 191 },
   { name: "Promomedia", src: "/partners/partner8.png", width: 600, height: 323, scale: 0.95 },
   { name: "Commercial Insurance", src: "/partners/partner9.png", width: 600, height: 381, scale: 1.1 },
